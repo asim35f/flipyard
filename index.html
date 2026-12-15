@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FlipYard</title>
+<meta name="claude:search" content="FlipYard is a mobile app for tracking cars bought at auction, repaired and resold. Each car moves through a stage timeline with dated steps, inspections and itemised expenses in AUD, and the app works out profit, ROI, margin and days to complete. A red and charcoal dashboard, reports with profit and loss, and exports to PDF, Excel and WhatsApp. A car flipping or dealer stock tracker.">
+
+<meta name="theme-color" content="#D7263D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FlipYard">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#D7263D;--red-d:#B3172C;--red-l:#FDECEE;
+  --ink:#1E1E24;--ink2:#5B5B66;--ink3:#9A9AA5;
+  --gold:#F4B400;--gold-l:#FFF6DB;
+  --bg:#F7F7F8;--card:#fff;--line:#ECECEF;
+  --up:#1B873F;--up-l:#E7F5EC;--down:#E8590C;--down-l:#FFF0E6;
+  --r:18px;--sh:0 1px 2px rgba(30,30,36,.04),0 6px 20px rgba(30,30,36,.06);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + var(--safe-b))}
+.top{position:sticky;top:0;z-index:20;background:rgba(247,247,248,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(12px + var(--safe-t)) 18px 10px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.4px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{font-size:12px;color:var(--ink3);font-weight:500;display:block;margin-top:-2px}
+.brand{display:flex;align-items:center;gap:10px;flex:1}
+.brand img,.brand .logo{width:36px;height:36px;border-radius:10px}
+.brand b{font-size:21px;font-weight:800;letter-spacing:-.5px}.brand b span{color:var(--red)}
+.ibtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff;box-shadow:var(--sh);color:var(--ink)}
+.ibtn.on{background:var(--red);color:#fff}
+.wrap{padding:4px 16px 16px}
+.hero{background:linear-gradient(135deg,#E8344B 0%,#C21F34 60%,#9E1426 100%);color:#fff;border-radius:24px;padding:20px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(215,38,61,.28)}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .lbl{font-size:13px;opacity:.85;font-weight:500}
+.hero .big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:2px 0 10px}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.chip-w{background:rgba(255,255,255,.16);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
+.chip-w.gold{background:var(--gold);color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.kpi{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.kpi .l{font-size:12px;color:var(--ink2);font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .l svg{width:16px;height:16px;color:var(--red)}
+.kpi .v{font-size:21px;font-weight:800;letter-spacing:-.5px;margin-top:4px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 10px}
+.sec h2{font-size:17px;font-weight:700;margin:0;letter-spacing:-.2px}
+.sec a,.link{color:var(--red);font-weight:600;font-size:13px;text-decoration:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.car{display:block;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 14px 12px;margin-bottom:12px;text-decoration:none;color:inherit;transition:transform .12s}
+.car:active{transform:scale(.985)}
+.car .h{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:14px;background:var(--red-l);color:var(--red);display:grid;place-items:center;flex:none}
+.car .t{flex:1;min-width:0}.car .t b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.car .t small{color:var(--ink3);font-size:12.5px;font-weight:500}
+.pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-prog{background:var(--gold-l);color:#8A6400}.p-sold{background:var(--up-l);color:var(--up)}.p-done{background:var(--ink);color:#fff}
+.bar{height:6px;background:#F0F0F3;border-radius:9px;margin:12px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#F05A6E);border-radius:9px}
+.car .f{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2)}
+.car .f b{color:var(--ink);font-weight:700}
+.up{color:var(--up)!important}.down{color:var(--down)!important}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 15px;border-radius:999px;background:#fff;box-shadow:var(--sh);font-weight:600;font-size:13px;color:var(--ink2);white-space:nowrap}
+.tab.on{background:var(--ink);color:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 10px calc(8px + var(--safe-b))}
+.nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#7C7C88;text-decoration:none;padding:2px 0}
+.ni .ico{width:56px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .2s,color .2s}
+.ni.on{color:var(--red);font-weight:800}
+.ni.on .ico{background:var(--red);color:#fff;box-shadow:0 4px 12px rgba(215,38,61,.3)}
+.ni.on .ico svg{stroke-width:2.3}
+.empty{text-align:center;padding:40px 20px;color:var(--ink2)}
+.empty .av{margin:0 auto 12px;width:64px;height:64px;border-radius:20px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:14px;font-weight:700;font-size:15px;background:var(--red);color:#fff;width:100%}
+.btn.sec2{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.dark{background:var(--ink)}
+.btn.ghost{background:transparent;color:var(--red)}
+.btn svg{width:20px;height:20px}
+.btn:disabled{opacity:.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+/* detail */
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.sum div{background:#fff;padding:10px 8px;text-align:center}
+.sum small{display:block;font-size:11px;color:var(--ink3);font-weight:600}
+.sum b{font-size:15px;font-weight:800}
+.tl{position:relative;padding-left:4px}
+.st{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.st:before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line)}
+.st:last-child:before{display:none}
+.st.done:before{background:var(--red)}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;display:grid;place-items:center;z-index:1}
+.st.done .dot{background:var(--red);border-color:var(--red);color:#fff}
+.dot svg{width:14px;height:14px;stroke-width:3}
+.st .c{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.st .c b{font-size:14px;font-weight:600}
+.st .c small{display:block;color:var(--ink3);font-size:11.5px;font-weight:500}
+.dt{border:0;background:#F4F4F6;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;color:var(--ink);max-width:150px}
+.dt:disabled{background:transparent;color:var(--ink2);padding-right:0;-webkit-appearance:none;appearance:none;text-align:right;opacity:1}
+.insp{margin:-6px 0 12px 36px;display:flex;flex-direction:column;gap:6px}
+.insp .it{display:flex;align-items:center;justify-content:space-between;background:#F8F8FA;border-radius:12px;padding:8px 10px;font-size:13px}
+.pass{color:var(--up);font-weight:700}.fail{color:var(--down);font-weight:700}
+.exp .grp{margin-bottom:10px}
+.exp .gh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 6px}
+.line{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+.line:last-child{border-bottom:0}
+.line .d{min-width:0}.line .d b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .d small{color:var(--ink3);font-size:12px}
+.line .a{font-weight:700;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding-top:12px;margin-top:4px;border-top:2px solid var(--ink)}
+.lockbar{display:flex;align-items:center;gap:10px;background:var(--gold-l);color:#7A5900;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+.lockbar svg{width:18px;height:18px}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(20,20,26,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fi .18s}
+.sh{background:#fff;width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + var(--safe-b));max-height:92vh;overflow-y:auto;animation:su .24s cubic-bezier(.2,.9,.3,1)}
+.sh .grab{width:40px;height:5px;border-radius:9px;background:#E2E2E6;margin:0 auto 12px}
+.sh h3{font-size:19px;font-weight:800;margin:0 0 14px;letter-spacing:-.3px}
+@keyframes fi{from{opacity:0}}@keyframes su{from{transform:translateY(60px);opacity:.4}}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;font-size:16px;outline:none;transition:border .15s}
+.fld textarea{height:auto;min-height:90px;padding:12px 14px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--red)}
+.money{position:relative}.money:before{content:"A$";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--ink3);font-size:15px}
+.money input{padding-left:40px;font-weight:700}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cat{padding:8px 12px;border-radius:12px;background:#F4F4F6;font-size:13px;font-weight:600;color:var(--ink2)}
+.cat.on{background:var(--red);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#F4F4F6;border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{height:40px;border-radius:11px;font-weight:700;color:var(--ink2)}
+.seg button.on{background:#fff;box-shadow:var(--sh);color:var(--ink)}
+.seg button.on.g{color:var(--up)}.seg button.on.o{color:var(--down)}
+.err{color:var(--down);font-size:13px;font-weight:600;margin:-4px 0 10px;min-height:0}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.pinpad button{height:58px;border-radius:16px;background:#F4F4F6;font-size:22px;font-weight:700}
+.pindots{display:flex;justify-content:center;gap:14px;margin:6px 0 4px}
+.pindots i{width:14px;height:14px;border-radius:50%;background:#E2E2E6}
+.pindots i.f{background:var(--red)}
+.shake{animation:sk .35s}@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:60;animation:fi .2s;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;text-align:center}
+/* reports */
+.cb{margin:10px 0}
+.cb .r{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px}
+.cb .r span{color:var(--ink2);font-weight:500}
+.cb .b{height:8px;background:#F0F0F3;border-radius:9px;overflow:hidden}
+.cb .b i{display:block;height:100%;border-radius:9px;background:var(--red)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-weight:600}
+table.t td:not(:first-child),table.t th:not(:first-child){text-align:right}
+.rank{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.rank:last-child{border:0}
+.rank .n{width:26px;height:26px;border-radius:9px;background:var(--gold-l);color:#8A6400;font-weight:800;font-size:13px;display:grid;place-items:center}
+.rank .x{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exports{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.exports button{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:12.5px}
+.exports button svg{color:var(--red)}
+.set{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.set:last-child{border:0}
+.set .av{width:38px;height:38px;border-radius:12px}
+.set .av svg{width:20px;height:20px}
+.set .x{flex:1}.set .x b{display:block;font-weight:700;font-size:14.5px}.set .x small{color:var(--ink3);font-size:12.5px}
+.note{font-size:12.5px;color:var(--ink2);background:#F8F8FA;border-radius:12px;padding:10px 12px;line-height:1.5}
+code{background:#F1F1F4;padding:1px 5px;border-radius:6px;font-size:12px}
+.dfield{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;text-align:left}
+.dfield svg{width:19px;height:19px;color:var(--red)}
+.dfield.ph{color:var(--ink3);font-weight:500}
+.dchip{background:#F4F4F6;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.dchip.empty{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red-l)}
+.dchip.ro{background:transparent;color:var(--ink2);padding-right:0;font-weight:600}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calh b{font-size:16px;font-weight:800}
+.calh button{width:42px;height:42px;border-radius:12px;background:#F4F4F6;display:grid;place-items:center}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calw span{font-size:11.5px;font-weight:700;color:var(--ink3);padding:6px 0}
+.calg button{height:44px;border-radius:12px;font-weight:600;font-size:15px}
+.calg button.td{box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red)}
+.calg button.on{background:var(--red);color:#fff;box-shadow:none}
+.sugg{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 12px;padding-bottom:2px;scrollbar-width:none}
+.sugg::-webkit-scrollbar{display:none}
+.sugg button{flex:none;padding:7px 12px;border-radius:999px;background:var(--gold-l);color:#7A5900;font-size:13px;font-weight:600;white-space:nowrap}
+.sugg button small{opacity:.7;font-weight:600;margin-left:4px}
+.exh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.exh small{display:block;font-size:12px;color:var(--ink3);font-weight:600}
+.exh b{font-size:26px;font-weight:800;letter-spacing:-.8px}
+.addx{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:13px;background:var(--red);color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(215,38,61,.25)}
+.addx svg{width:18px;height:18px}
+.stk{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:14px 0 4px;background:#F0F0F3;gap:2px}
+.stk i{display:block;height:100%}
+.qa{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 4px;padding:0 16px 2px;scrollbar-width:none}
+.qa::-webkit-scrollbar{display:none}
+.qa button{flex:none;padding:8px 12px;border-radius:12px;background:#F4F4F6;font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.cdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.hc{position:relative;overflow:hidden;border-radius:26px;padding:16px;text-decoration:none;color:#fff;display:flex;flex-direction:column;min-height:186px;transition:transform .15s;box-shadow:0 12px 28px -10px var(--glow,rgba(0,0,0,.35))}
+.hc:active{transform:scale(.97)}
+.hc-wm{position:absolute;right:-18px;bottom:-22px;opacity:.16;pointer-events:none}
+.hc-wm svg{width:118px;height:118px;stroke-width:1.6}
+.hc-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.hc-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.22)}
+.hc-ic svg{width:24px;height:24px;stroke-width:2.2}
+.hc-add{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.24);color:inherit;font-size:13.5px;font-weight:800;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.hc-add svg{width:16px;height:16px;stroke-width:3}
+.hc-l{font-size:15px;font-weight:700;margin-top:auto;padding-top:18px;opacity:.92;position:relative;z-index:1}
+.hc-v{font-size:34px;font-weight:800;letter-spacing:-1.4px;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.hc-s{font-size:12.5px;font-weight:700;margin-top:4px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.c-red{background:linear-gradient(150deg,#F2475D 0%,#D7263D 50%,#9A1027 100%);--glow:rgba(215,38,61,.55)}
+.c-ink{background:linear-gradient(150deg,#3A3A45 0%,#22222A 55%,#111115 100%);--glow:rgba(20,20,26,.55)}
+.c-ink .hc-ic{background:rgba(244,180,0,.2);color:#FFC83D}
+.c-gold{background:linear-gradient(150deg,#FFD95A 0%,#F4B400 55%,#D18F00 100%);color:#2A1E00;--glow:rgba(244,180,0,.55)}
+.c-gold .hc-ic,.c-gold .hc-add{background:rgba(42,30,0,.12);box-shadow:none}
+.c-coral{background:linear-gradient(150deg,#FF8A66 0%,#F25C3B 55%,#C73A1E 100%);--glow:rgba(242,92,59,.5)}
+.c-green{background:linear-gradient(150deg,#34C072 0%,#1B9A50 55%,#0F6F38 100%);--glow:rgba(27,154,80,.5)}
+.c-black{background:radial-gradient(circle at 92% 0%,rgba(244,180,0,.42),transparent 52%),radial-gradient(circle at 0% 100%,rgba(215,38,61,.35),transparent 50%),linear-gradient(150deg,#2C2C35,#0E0E12);--glow:rgba(14,14,18,.6)}
+.c-black .hc-ic{background:rgba(244,180,0,.18);color:#FFC83D}
+.c-black .hc-v{font-size:30px;color:#FFD04D}
+.c-black .hc-v.neg{color:#FF8A66}
+.pls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;position:relative;z-index:1}
+.pls span{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700}
+.pls b{color:#FFD04D;font-weight:800}
+.hhead{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 14px}
+.hhead small{display:block;font-size:13px;color:var(--ink3);font-weight:600}
+.hhead b{font-size:24px;font-weight:800;letter-spacing:-.6px}
+.lhead{border-radius:24px;padding:18px;color:#fff;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+.lhead .hc-ic{width:54px;height:54px;border-radius:17px}
+.lhead .v{font-size:34px;font-weight:800;letter-spacing:-1.2px;line-height:1.1}
+.lhead .s{font-size:13px;font-weight:600;opacity:.85}
+.xr{padding:13px 0}
+.xr .d b{white-space:normal;font-size:15px}
+.xd{color:var(--ink3);font-weight:600;font-size:13.5px;white-space:nowrap}
+.xr .a{font-size:16px}
+#print{display:none}
+@media print{
+  body *{visibility:hidden}
+  #print,#print *{visibility:visible}
+  #print{display:block;position:absolute;left:0;top:0;width:100%;padding:24px;font-size:12px;color:#000}
+  .nav,.top{display:none}
+  #print h1{font-size:22px;margin:0;color:#D7263D}
+  #print h2{font-size:14px;margin:18px 0 6px;border-bottom:2px solid #1E1E24;padding-bottom:4px}
+  #print table{width:100%;border-collapse:collapse}
+  #print td,#print th{border-bottom:1px solid #ddd;padding:5px 4px;text-align:left}
+  #print td.n,#print th.n{text-align:right}
+  #print .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #D7263D;padding-bottom:10px;margin-bottom:10px}
+  #print .k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+  #print .k div{border:1px solid #ddd;border-radius:8px;padding:8px}
+  #print .k small{display:block;color:#666}
+  #print .k b{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav" id="nav"></nav>
+<div id="print"></div>
+<script>window.FLIPYARD_CONFIG = window.FLIPYARD_CONFIG || null;</script>
+<script src="config.js" onerror="void 0"></script>
+<script type="module">
+/* ============ constants ============ */
+const OWNER_EMAIL = 'owner@flipyard.app';
+const pinToPass = p => 'fy#' + p + '#yard';
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const STAGES = [
+  {k:'won',l:'Won at auction'},{k:'paid',l:'Paid'},{k:'towed',l:'Towed to yard'},
+  {k:'repair',l:'Repair started'},{k:'parts',l:'Parts fitted'},{k:'plates',l:'Number plates applied'},
+  {k:'inspected',l:'Inspections passed'},{k:'listed',l:'Listed for sale'},{k:'sold',l:'Sold'},{k:'received',l:'Money received'}
+];
+const CATS = [
+  {k:'bid',l:'Winning bid'},{k:'fee',l:'Buyer fee'},{k:'tow',l:'Towing'},{k:'labour',l:'Mechanic'},
+  {k:'parts',l:'Spare parts'},{k:'plates',l:'Plates & rego'},{k:'inspect',l:'Inspection'},{k:'ads',l:'Advertising'},{k:'other',l:'Other'}
+];
+const CAT_COL = {bid:'#D7263D',fee:'#F0667A',tow:'#1E1E24',labour:'#6B6B78',parts:'#F4B400',plates:'#A9A9B4',inspect:'#8E1222',ads:'#FFB4A2',other:'#D4D4DA'};
+const catL = k => (CATS.find(c=>c.k===k)||{l:'Other'}).l;
+
+/* ============ icons ============ */
+const P = {
+  home:'<path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/>',
+  car:'<circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9m-6-6h15m-6 0V6"/>',
+  chart:'<path d="M3 13a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M15 9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/>',
+  settings:'<path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/>',
+  unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8-1"/>',
+  back:'<path d="M15 6l-6 6 6 6"/>',
+  send:'<path d="M10 14L21 3"/><path d="M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1L21 3"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>',
+  file:'<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/>',
+  table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 3v18"/>',
+  check:'<path d="M5 12l5 5L20 7"/>',
+  calendar:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>',
+  next:'<path d="M9 6l6 6-6 6"/>',
+  gavel:'<path d="M13 10l7.4 7.4a1.5 1.5 0 0 1-2 2L11 12"/><path d="M6 9l4 4M8.5 6.5l4 4"/><path d="M5.5 10.5L10.5 5.5"/><path d="M9 15l-5 5M4 21h9"/>',
+  tag:'<path d="M7.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M3 6v5.17a2 2 0 0 0 .59 1.42l7.71 7.71a2.41 2.41 0 0 0 3.41 0l5.59-5.59a2.41 2.41 0 0 0 0-3.41L12.59 3.59A2 2 0 0 0 11.17 3H6a3 3 0 0 0-3 3z"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  wallet:'<path d="M17 8V5a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6"/><path d="M20 12v4h-4a2 2 0 0 1 0-4h4"/>',
+  percent:'<path d="M17 17v.01M7 7v.01M5 19L19 5"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
+  flag:'<path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1-7 0a5 5 0 0 0-7 0V5zM5 21v-7"/>',
+  wrench:'<path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/>',
+  cloud:'<path d="M6.66 18.0A4.4 4.4 0 0 1 7 9.2 5 5 0 0 1 17 9h1a3.5 3.5 0 0 1 0 7h-1"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M10.85 12.15L19 4M18 5l2 2M15 8l2 2"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  edit:'<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/>',
+  shield:'<path d="M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21 12 12 0 0 1 3.5 6 12 12 0 0 0 12 3"/>',
+  refresh:'<path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>',
+  back2:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>'
+};
+const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24">${P[n]||''}</svg>`;
+const LOGO = `<svg class="logo" viewBox="0 0 512 512"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EC3A50"/><stop offset="1" stop-color="#B3172C"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><path d="M112 196 L196 150 L250 178 L360 108" fill="none" stroke="#F4B400" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 100 L376 96 L372 154" fill="none" stroke="#F4B400" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 352 L92 314 Q92 292 114 288 L160 280 L206 234 Q216 224 232 224 L318 224 Q334 224 344 234 L390 280 L408 284 Q424 288 424 306 L424 352 Q424 360 416 360 L100 360 Q92 360 92 352 Z" fill="#fff"/><path d="M218 276 L240 246 L270 246 L270 276 Z M286 246 L316 246 L340 276 L286 276 Z" fill="#C92237"/><circle cx="170" cy="360" r="46" fill="#C21F34"/><circle cx="348" cy="360" r="46" fill="#C21F34"/><circle cx="170" cy="360" r="33" fill="#fff"/><circle cx="348" cy="360" r="33" fill="#fff"/><circle cx="170" cy="360" r="12" fill="#1E1E24"/><circle cx="348" cy="360" r="12" fill="#1E1E24"/></svg>`;
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
+const fmtMoney = (n, sign=false) => {
+  const v = Math.round((n || 0) * 100) / 100;
+  const s = Math.abs(v).toLocaleString('en-AU', {minimumFractionDigits: 0, maximumFractionDigits: Number.isInteger(v) ? 0 : 2});
+  return (v < 0 ? '−' : (sign && v > 0 ? '+' : '')) + 'A$' + s;
+};
+const fmtPct = n => (n == null || !isFinite(n)) ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n * 100).toFixed(1) + '%';
+const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}-${m}-${y}`; };
+const fmtDateS = s => { if (!s) return ''; const d = new Date(s + 'T00:00:00'); return d.toLocaleDateString('en-AU', {day:'numeric', month:'short'}); };
+const daysBetween = (a, b) => (!a || !b) ? null : Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+const monthKey = s => s ? s.slice(0, 7) : '';
+const monthName = k => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('en-AU', {month:'short', year:'numeric'}); };
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+
+/* ============ car maths ============ */
+function calc(car) {
+  const st = car.stages || {};
+  const exps = car.expenses || [];
+  const cost = exps.reduce((a, e) => a + num(e.amount), 0);
+  const byCat = {}; exps.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + num(e.amount));
+  const sale = num(car.salePrice);
+  const isSold = !!(st.sold || st.received) && sale > 0;
+  const isDone = !!st.received && sale > 0;
+  const profit = isSold ? sale - cost : null;
+  const roi = isSold && cost > 0 ? profit / cost : null;
+  const margin = isSold && sale > 0 ? profit / sale : null;
+  const end = st.received || st.sold || null;
+  const days = st.won ? daysBetween(st.won, end || today()) : null;
+  let lastIdx = -1; STAGES.forEach((s, i) => { if (st[s.k]) lastIdx = i; });
+  const status = isDone ? 'done' : isSold ? 'sold' : 'prog';
+  const stageLabel = lastIdx >= 0 ? STAGES[lastIdx].l : 'Not started';
+  const progress = (lastIdx + 1) / STAGES.length;
+  const closeDate = st.received || st.sold || null;
+  return {cost, byCat, sale, isSold, isDone, profit, roi, margin, days, status, stageLabel, progress, closeDate, ongoing: !end};
+}
+const carName = c => `${c.make || ''} ${c.model || ''}`.trim() || 'Untitled car';
+
+/* ============ data store ============ */
+const Store = {
+  mode: 'demo', cars: [], canEdit: false, ready: false, projectId: '', fb: null,
+  cfg() {
+    if (window.FLIPYARD_CONFIG && window.FLIPYARD_CONFIG.apiKey) return {cfg: window.FLIPYARD_CONFIG, src: 'file'};
+    try { const c = JSON.parse(localStorage.getItem('fy_cfg') || 'null'); if (c && c.apiKey) return {cfg: c, src: 'local'}; } catch (e) {}
+    return null;
+  },
+  async init() {
+    const c = this.cfg();
+    if (c) {
+      try { await this.initFire(c.cfg); this.cfgSrc = c.src; return; }
+      catch (e) { console.error(e); toast('Could not connect to Firebase. Showing demo.'); }
+    }
+    this.initDemo();
+  },
+  initDemo() {
+    this.mode = 'demo';
+    let cars = null; try { cars = JSON.parse(localStorage.getItem('fy_demo_cars') || 'null'); } catch (e) {}
+    if (!cars) { cars = seed(); localStorage.setItem('fy_demo_cars', JSON.stringify(cars)); }
+    this.cars = cars; this.canEdit = localStorage.getItem('fy_demo_unlocked') === '1';
+    this.ready = true; render();
+  },
+  async initFire(cfg) {
+    const [appM, fsM, auM] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-firestore.js'), import(FB + 'firebase-auth.js')]);
+    const app = appM.initializeApp(cfg);
+    let db;
+    try { db = fsM.initializeFirestore(app, {localCache: fsM.persistentLocalCache({tabManager: fsM.persistentMultipleTabManager()})}); }
+    catch (e) { db = fsM.getFirestore(app); }
+    const auth = auM.getAuth(app);
+    this.fb = {fs: fsM, au: auM, db, auth};
+    this.mode = 'fire'; this.projectId = cfg.projectId || '';
+    auM.onAuthStateChanged(auth, u => { this.canEdit = !!(u && u.email === OWNER_EMAIL); render(); });
+    await new Promise((res, rej) => {
+      let first = true;
+      fsM.onSnapshot(fsM.collection(db, 'cars'), snap => {
+        this.cars = snap.docs.map(d => ({...d.data(), id: d.id}));
+        this.ready = true; render(); if (first) { first = false; res(); }
+      }, err => { console.error(err); if (first) { first = false; rej(err); } else toast('Sync error: ' + err.code); });
+    });
+  },
+  async save(car) {
+    if (!this.canEdit) { askPin(); throw new Error('locked'); }
+    car.updatedAt = new Date().toISOString();
+    const clean = JSON.parse(JSON.stringify(car));
+    if (this.mode === 'demo') {
+      const i = this.cars.findIndex(c => c.id === car.id);
+      if (i >= 0) this.cars[i] = clean; else this.cars.push(clean);
+      localStorage.setItem('fy_demo_cars', JSON.stringify(this.cars)); render(); return;
+    }
+    const {fs, db} = this.fb;
+    const i = this.cars.findIndex(c => c.id === car.id);
+    if (i >= 0) this.cars[i] = clean; else this.cars.push(clean);
+    render();
+    fs.setDoc(fs.doc(db, 'cars', car.id), clean).catch(e => toast(e.code === 'permission-denied' ? 'Not allowed — check Firestore rules' : 'Save failed: ' + e.message));
+  },
+  async remove(id) {
+    if (!this.canEdit) { askPin(); return; }
+    this.cars = this.cars.filter(c => c.id !== id);
+    if (this.mode === 'demo') { localStorage.setItem('fy_demo_cars', JSON.stringify(this.cars)); render(); return; }
+    render();
+    const {fs, db} = this.fb; fs.deleteDoc(fs.doc(db, 'cars', id)).catch(e => toast('Delete failed: ' + e.message));
+  },
+  async unlock(pin) {
+    if (this.mode === 'demo') {
+      const p = localStorage.getItem('fy_demo_pin') || '1234';
+      if (pin !== p) return 'Wrong PIN';
+      localStorage.setItem('fy_demo_unlocked', '1'); this.canEdit = true; render(); return null;
+    }
+    const {au, auth} = this.fb;
+    try { await au.signInWithEmailAndPassword(auth, OWNER_EMAIL, pinToPass(pin)); return null; }
+    catch (e) {
+      if (['auth/invalid-credential', 'auth/wrong-password', 'auth/invalid-login-credentials'].includes(e.code)) return 'Wrong PIN';
+      if (e.code === 'auth/user-not-found') return 'No PIN set yet. Go to Settings → Create PIN.';
+      if (e.code === 'auth/too-many-requests') return 'Too many tries. Wait a few minutes.';
+      if (e.code === 'auth/operation-not-allowed') return 'Turn on Email/Password sign-in in Firebase.';
+      return e.code || e.message;
+    }
+  },
+  async lock() {
+    if (this.mode === 'demo') { localStorage.removeItem('fy_demo_unlocked'); this.canEdit = false; render(); return; }
+    await this.fb.au.signOut(this.fb.auth);
+  },
+  async createPin(pin) {
+    if (this.mode === 'demo') { localStorage.setItem('fy_demo_pin', pin); return null; }
+    const {au, auth} = this.fb;
+    try { await au.createUserWithEmailAndPassword(auth, OWNER_EMAIL, pinToPass(pin)); return null; }
+    catch (e) {
+      if (e.code === 'auth/email-already-in-use') return 'A PIN already exists. Use "Change PIN" instead.';
+      if (e.code === 'auth/operation-not-allowed') return 'Turn on Email/Password sign-in in Firebase first (see setup guide).';
+      return e.code || e.message;
+    }
+  },
+  async changePin(oldPin, newPin) {
+    if (this.mode === 'demo') {
+      if (oldPin !== (localStorage.getItem('fy_demo_pin') || '1234')) return 'Current PIN is wrong';
+      localStorage.setItem('fy_demo_pin', newPin); return null;
+    }
+    const {au, auth} = this.fb;
+    try {
+      const cred = await au.signInWithEmailAndPassword(auth, OWNER_EMAIL, pinToPass(oldPin));
+      await au.updatePassword(cred.user, pinToPass(newPin)); return null;
+    } catch (e) {
+      if (['auth/invalid-credential', 'auth/wrong-password', 'auth/invalid-login-credentials'].includes(e.code)) return 'Current PIN is wrong';
+      return e.code || e.message;
+    }
+  }
+};
+
+function seed() {
+  const d = n => { const x = new Date(); x.setDate(x.getDate() - n); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+  const e = (cat, desc, amount, date) => ({id: uid(), cat, desc, amount, date});
+  return [
+    {id: uid(), make:'Toyota', model:'Corolla Ascent', year:'2018', salePrice: 16900, createdAt: d(80),
+      stages:{won:d(80),paid:d(79),towed:d(77),repair:d(75),parts:d(70),plates:d(66),inspected:d(63),listed:d(62),sold:d(55),received:d(54)},
+      inspections:[{id:uid(),date:d(65),type:'Roadworthy',result:'fail',fee:0},{id:uid(),date:d(63),type:'Roadworthy re-check',result:'pass',fee:0}],
+      expenses:[e('bid','Pickles winning bid',9800,d(80)),e('fee','Buyer premium',690,d(80)),e('tow','Tow to yard',260,d(77)),e('labour','Front-end repair',1100,d(72)),e('parts','Bumper + headlight',780,d(71)),e('parts','Brake pads',140,d(70)),e('plates','Plates and rego',820,d(66)),e('inspect','Roadworthy',180,d(65)),e('inspect','Re-inspection',90,d(63)),e('ads','Marketplace boost',60,d(62))]},
+    {id: uid(), make:'Mazda', model:'CX-5 Maxx', year:'2017', salePrice: 19500, createdAt: d(50),
+      stages:{won:d(50),paid:d(49),towed:d(47),repair:d(45),parts:d(40),plates:d(36),inspected:d(34),listed:d(33),sold:d(20),received:d(19)},
+      inspections:[{id:uid(),date:d(34),type:'Safety certificate',result:'pass',fee:0}],
+      expenses:[e('bid','Pickles winning bid',13200,d(50)),e('fee','Buyer premium',880,d(50)),e('tow','Tow chain',310,d(47)),e('labour','Panel + paint',1650,d(42)),e('parts','Door panel',520,d(41)),e('plates','Plates and rego',860,d(36)),e('inspect','Safety certificate',190,d(34)),e('ads','Carsales listing',95,d(33))]},
+    {id: uid(), make:'Hyundai', model:'i30 Active', year:'2019', salePrice: 0, createdAt: d(18),
+      stages:{won:d(18),paid:d(17),towed:d(15),repair:d(12),parts:d(8)},
+      inspections:[],
+      expenses:[e('bid','Pickles winning bid',8900,d(18)),e('fee','Buyer premium',640,d(18)),e('tow','Tow to yard',240,d(15)),e('labour','Rear quarter repair',700,d(10)),e('parts','Tail light + bumper',430,d(9))]},
+    {id: uid(), make:'Ford', model:'Ranger XLT', year:'2016', salePrice: 0, createdAt: d(6),
+      stages:{won:d(6),paid:d(5),towed:d(3)}, inspections:[],
+      expenses:[e('bid','Pickles winning bid',17600,d(6)),e('fee','Buyer premium',1150,d(6)),e('tow','Tow chain',380,d(3))]}
+  ];
+}
+
+/* ============ router ============ */
+let state = {filter: 'all', period: 'all'};
+const route = () => (location.hash.replace(/^#\/?/, '') || 'home').split('/');
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+function render() {
+  const [page, id] = route();
+  renderNav(page);
+  const app = $('#app');
+  if (!Store.ready) { app.innerHTML = `<div class="empty" style="padding-top:35vh">${LOGO.replace('class="logo"', 'style="width:64px;height:64px"')}<p>Loading…</p></div>`; return; }
+  if (page === 'car' && id) app.innerHTML = viewCar(id);
+  else if (page === 'list' && id) app.innerHTML = viewList(id);
+  else if (page === 'cars') app.innerHTML = viewCars();
+  else if (page === 'reports') app.innerHTML = viewReports();
+  else if (page === 'settings') app.innerHTML = viewSettings();
+  else app.innerHTML = viewHome();
+}
+function renderNav(page) {
+  const a = (h, n, l, on) => `<a href="#/${h}" class="ni ${on ? 'on' : ''}"><span class="ico">${ic(n)}</span><span>${l}</span></a>`;
+  $('#nav').innerHTML = `<div class="in">${a('home', 'home', 'Home', page === 'home' || page === 'list')}${a('cars', 'car', 'Cars', page === 'cars' || page === 'car')}
+    <button class="ni" onclick="FY.addCar()"><span class="ico">${ic('plus')}</span><span>Add car</span></button>
+    ${a('reports', 'chart', 'Reports', page === 'reports')}${a('settings', 'settings', 'Settings', page === 'settings')}</div>`;
+}
+const lockBtn = () => `<button class="ibtn ${Store.canEdit ? 'on' : ''}" aria-label="${Store.canEdit ? 'Lock editing' : 'Unlock editing'}" onclick="FY.toggleLock()">${ic(Store.canEdit ? 'unlock' : 'lock')}</button>`;
+
+/* ============ views ============ */
+function carCard(c) {
+  const k = calc(c);
+  const pill = k.status === 'done' ? '<span class="pill p-done">Complete</span>' : k.status === 'sold' ? '<span class="pill p-sold">Sold</span>' : '<span class="pill p-prog">In progress</span>';
+  const right = k.isSold ? `<b class="${k.profit >= 0 ? 'up' : 'down'}">${fmtMoney(k.profit, true)}</b>` : `<span>${k.stageLabel}</span>`;
+  return `<a class="car" href="#/car/${c.id}">
+    <div class="h"><div class="av">${ic('car')}</div><div class="t"><b>${esc(carName(c))}</b><small>${esc(c.year || '')}${k.days != null ? ' · ' + (k.ongoing ? 'Day ' + k.days : plural(k.days, 'day')) : ''}</small></div>${pill}</div>
+    <div class="bar"><i style="width:${Math.round(k.progress * 100)}%"></i></div>
+    <div class="f"><span>Cost <b>${fmtMoney(k.cost)}</b></span>${right}</div></a>`;
+}
+function stats(cars) {
+  const ks = cars.map(c => ({c, k: calc(c)}));
+  const sold = ks.filter(x => x.k.isSold), prog = ks.filter(x => !x.k.isSold);
+  const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+  const profit = sold.reduce((a, x) => a + x.k.profit, 0);
+  const revenue = sold.reduce((a, x) => a + x.k.sale, 0);
+  const soldCost = sold.reduce((a, x) => a + x.k.cost, 0);
+  return {ks, sold, prog, profit, revenue, soldCost,
+    tied: prog.reduce((a, x) => a + x.k.cost, 0),
+    roi: soldCost > 0 ? profit / soldCost : null,
+    margin: revenue > 0 ? profit / revenue : null,
+    days: avg(sold.filter(x => x.k.days != null).map(x => x.k.days))};
+}
+function group(c) { const st = c.stages || {}; return (st.sold || st.received) ? 'sold' : st.listed ? 'market' : 'workshop'; }
+const PURCH = ['bid', 'fee'];
+function homeData() {
+  const all = Store.cars.map(c => ({c, k: calc(c), g: group(c)}));
+  const purchase = x => PURCH.reduce((a, k) => a + (x.k.byCat[k] || 0), 0);
+  const running = x => x.k.cost - purchase(x);
+  const by = g => all.filter(x => x.g === g);
+  const s = stats(Store.cars);
+  return {all, purchase, running, by, s,
+    totPurchase: all.reduce((a, x) => a + purchase(x), 0),
+    totRunning: all.reduce((a, x) => a + running(x), 0)};
+}
+const HOME = {
+  bought: {t: 'Cars bought', i: 'gavel', c: 'c-red', add: 'Add'},
+  expenses: {t: 'Expenses', i: 'wallet', c: 'c-ink', add: 'Add'},
+  workshop: {t: 'In workshop', i: 'wrench', c: 'c-gold', add: 'Update'},
+  market: {t: 'Marketplace', i: 'tag', c: 'c-coral', add: 'List'},
+  sold: {t: 'Sold', i: 'check', c: 'c-green', add: 'Sale'},
+  pl: {t: 'Profit and loss', i: 'trend', c: 'c-black', add: 'Share'}
+};
+function viewHome() {
+  const d = homeData(), s = d.s;
+  const w = d.by('workshop'), m = d.by('market'), so = d.by('sold');
+  const hr = new Date().getHours();
+  const card = (key, val, sub, extra = '') => {
+    const h = HOME[key];
+    return `<a class="hc ${h.c}" href="#/list/${key}"><span class="hc-wm">${ic(h.i)}</span>
+      <div class="hc-top"><span class="hc-ic">${ic(h.i)}</span><button class="hc-add" onclick="event.preventDefault();event.stopPropagation();FY.homeAdd('${key}')">${ic(key === 'pl' ? 'send' : 'plus')}${h.add}</button></div>
+      <div class="hc-l">${h.t}</div><div class="hc-v ${key === 'pl' && s.profit < 0 ? 'neg' : ''}">${val}</div>${sub ? `<div class="hc-s">${sub}</div>` : ''}${extra}</a>`;
+  };
+  return `<div class="top"><div class="brand">${LOGO}<b>Flip<span>Yard</span></b></div>${lockBtn()}</div>
+  <div class="wrap">
+    <div class="hhead"><div><small>${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'}</small><b>Your yard today</b></div></div>
+    <div class="hgrid">
+    ${card('bought', d.all.length, fmtMoney(d.totPurchase) + ' at auction')}
+    ${card('expenses', fmtMoney(d.totRunning), 'Running costs')}
+    ${card('workshop', w.length, fmtMoney(w.reduce((a, x) => a + x.k.cost, 0)) + ' tied up')}
+    ${card('market', m.length, m.length ? fmtMoney(m.reduce((a, x) => a + x.k.cost, 0)) + ' invested' : 'Nothing listed')}
+    ${card('sold', so.length, fmtMoney(s.revenue) + ' in sales')}
+    ${card('pl', fmtMoney(s.profit, true), 'ROI ' + fmtPct(s.roi))}
+  </div>
+  ${Store.mode === 'demo' ? `<p style="text-align:center;font-size:12px;color:var(--ink3);margin-top:16px">Demo data · connect Firebase in <a class="link" href="#/settings">Settings</a></p>` : ''}
+  </div>`;
+}
+function rowCar(x, right, sub) {
+  return `<a class="line" href="#/car/${x.c.id}" style="text-decoration:none;color:inherit"><div class="d"><b>${esc(carName(x.c))} ${esc(x.c.year || '')}</b><small>${sub}</small></div><div class="a">${right}</div></a>`;
+}
+function viewList(key) {
+  const h = HOME[key]; if (!h) return viewHome();
+  const d = homeData(), s = d.s;
+  const head = (val, sub) => `<div class="top"><button class="ibtn" aria-label="Back" onclick="location.hash='#/home'">${ic('back')}</button><h1>${h.t}</h1>${lockBtn()}</div>
+    <div class="wrap"><div class="lhead ${h.c}" style="grid-column:auto;min-height:0"><span class="hc-wm">${ic(h.i)}</span><span class="hc-ic">${ic(h.i)}</span>
+    <div style="flex:1;min-width:0;position:relative"><div class="v">${val}</div><div class="s">${sub}</div></div>
+    <button class="hc-add" style="position:relative" onclick="FY.homeAdd('${key}')">${ic(key === 'pl' ? 'send' : 'plus')}${h.add}</button></div>`;
+  const empty = t => `<div class="card empty"><b>${t}</b></div>`;
+  const byWon = arr => arr.slice().sort((a, b) => (b.c.stages?.won || '').localeCompare(a.c.stages?.won || ''));
+  let out = '';
+  if (key === 'bought') {
+    const l = byWon(d.all);
+    out = head(d.all.length, fmtMoney(d.totPurchase) + ' paid at auction (bid + fees)') +
+      `<div class="sec"><h2>All cars</h2></div>` + (l.length ? `<div class="card" style="padding:4px 16px">${l.map(x => rowCar(x, fmtMoney(d.purchase(x)), 'Won ' + (fmtDate(x.c.stages?.won) || '—'))).join('')}</div>` : empty('No cars yet'));
+  } else if (key === 'expenses') {
+    const tot = {}; d.all.forEach(x => CATS.forEach(c => { if (!PURCH.includes(c.k) && x.k.byCat[c.k]) tot[c.k] = (tot[c.k] || 0) + x.k.byCat[c.k]; }));
+    const rows = CATS.filter(c => tot[c.k]).sort((a, b) => tot[b.k] - tot[a.k]).map(c => { const pc = d.totRunning ? tot[c.k] / d.totRunning : 0;
+      return `<div class="cb"><div class="r"><span style="color:var(--ink);font-weight:600"><i class="cdot" style="background:${CAT_COL[c.k]}"></i>${c.l}</span><span>${fmtMoney(tot[c.k])} · ${(pc * 100).toFixed(0)}%</span></div><div class="b"><i style="width:${Math.max(2, pc * 100)}%;background:${CAT_COL[c.k]}"></i></div></div>`; }).join('');
+    const lines = [];
+    d.all.forEach(x => (x.c.expenses || []).forEach(e => { if (!PURCH.includes(e.cat)) lines.push({x, e}); }));
+    lines.sort((a, b) => (b.e.date || '').localeCompare(a.e.date || ''));
+    out = head(fmtMoney(d.totRunning), 'Repairs, parts, towing, rego, inspections and ads') +
+      (rows ? `<div class="sec"><h2>By category</h2></div><div class="card">${rows}</div>` : '') +
+      `<div class="sec"><h2>Recent expenses</h2></div>` + (lines.length ? `<div class="card" style="padding:4px 16px">${lines.slice(0, 40).map(({x, e}) => `<a class="line" href="#/car/${x.c.id}" style="text-decoration:none;color:inherit"><div class="d"><b>${esc(e.desc || catL(e.cat))} <span class="xd">${fmtDate(e.date)}</span></b><small><i class="cdot" style="background:${CAT_COL[e.cat]}"></i>${catL(e.cat)} · ${esc(carName(x.c))}</small></div><div class="a">${fmtMoney(num(e.amount))}</div></a>`).join('')}</div>` : empty('No expenses yet'));
+  } else if (key === 'workshop') {
+    const l = byWon(d.by('workshop'));
+    out = head(l.length, fmtMoney(l.reduce((a, x) => a + x.k.cost, 0)) + ' spent so far on these cars') +
+      `<div class="sec"><h2>Being prepared</h2></div>` + (l.length ? l.map(x => carCard(x.c)).join('') : empty('No cars in the workshop'));
+  } else if (key === 'market') {
+    const l = d.by('market').sort((a, b) => (a.c.stages.listed || '').localeCompare(b.c.stages.listed || ''));
+    out = head(l.length, l.length ? fmtMoney(l.reduce((a, x) => a + x.k.cost, 0)) + ' invested in listed cars' : 'No cars listed for sale') +
+      `<div class="sec"><h2>Listed for sale</h2></div>` + (l.length ? `<div class="card" style="padding:4px 16px">${l.map(x => { const dl = daysBetween(x.c.stages.listed, today());
+        return rowCar(x, `${x.c.askingPrice ? fmtMoney(x.c.askingPrice) : fmtMoney(x.k.cost)}<small style="display:block;text-align:right;color:${dl > 30 ? 'var(--down)' : 'var(--ink3)'};font-size:12px">${plural(dl, 'day')} listed</small>`, (x.c.askingPrice ? 'Cost ' + fmtMoney(x.k.cost) + ' · asking' : 'Listed ' + fmtDate(x.c.stages.listed))); }).join('')}</div>` : empty('Nothing on the marketplace right now'));
+  } else if (key === 'sold') {
+    const l = d.by('sold').sort((a, b) => (b.k.closeDate || '').localeCompare(a.k.closeDate || ''));
+    out = head(l.length, fmtMoney(s.revenue) + ' in sales · avg ' + (s.days == null ? '—' : Math.round(s.days)) + ' days') +
+      `<div class="sec"><h2>Sold cars</h2></div>` + (l.length ? l.map(x => carCard(x.c)).join('') : empty('No cars sold yet'));
+  } else if (key === 'pl') {
+    const catTot = {}; s.sold.forEach(x => Object.entries(x.k.byCat).forEach(([k, v]) => catTot[k] = (catTot[k] || 0) + v));
+    const ranked = s.sold.slice().sort((a, b) => b.k.profit - a.k.profit);
+    out = head(`<span style="color:${s.profit >= 0 ? '#FFD04D' : '#FF8A66'}">${fmtMoney(s.profit, true)}</span>`, 'Net profit on ' + plural(s.sold.length, 'sold car')) +
+      `<div class="grid"><div class="kpi"><div class="l">${ic('percent')}ROI</div><div class="v">${fmtPct(s.roi)}</div></div><div class="kpi"><div class="l">${ic('percent')}Margin</div><div class="v">${fmtPct(s.margin)}</div></div></div>
+      <div class="sec"><h2>Statement</h2></div><div class="card">
+      <div class="line"><div class="d"><b>Sales revenue</b></div><div class="a">${fmtMoney(s.revenue)}</div></div>
+      ${CATS.filter(c => catTot[c.k]).map(c => `<div class="line"><div class="d"><b style="font-weight:500;color:var(--ink2)">Less: ${c.l}</b></div><div class="a" style="color:var(--ink2)">−${fmtMoney(catTot[c.k])}</div></div>`).join('')}
+      <div class="tot"><span>Net profit</span><span class="${s.profit >= 0 ? 'up' : 'down'}">${fmtMoney(s.profit, true)}</span></div></div>
+      ${ranked.length ? `<div class="sec"><h2>Profit by car</h2></div><div class="card" style="padding:4px 16px">${ranked.map(x => rowCar(x, `<span class="${x.k.profit >= 0 ? 'up' : 'down'}">${fmtMoney(x.k.profit, true)}</span><small style="display:block;text-align:right;color:var(--ink3);font-size:12px">${fmtPct(x.k.roi)} ROI</small>`, plural(x.k.days ?? 0, 'day') + ' · sold ' + fmtDate(x.k.closeDate))).join('')}</div>` : ''}
+      <button class="btn sec2" style="margin-top:16px" onclick="location.hash='#/reports'">${ic('chart')}Full reports and exports</button>`;
+  }
+  return out + '</div>';
+}
+function viewCars() {
+  const f = state.filter;
+  let list = Store.cars.map(c => ({c, k: calc(c)}));
+  if (f === 'prog') list = list.filter(x => !x.k.isSold);
+  if (f === 'sold') list = list.filter(x => x.k.isSold);
+  list.sort((a, b) => (b.c.stages?.won || b.c.createdAt || '').localeCompare(a.c.stages?.won || a.c.createdAt || ''));
+  const n = s => Store.cars.filter(c => s === 'all' || (s === 'sold') === calc(c).isSold).length;
+  const t = (k, l) => `<button class="tab ${f === k ? 'on' : ''}" onclick="FY.filter('${k}')">${l} · ${n(k)}</button>`;
+  return `<div class="top"><h1>Cars</h1>${lockBtn()}</div><div class="wrap">
+    <div class="tabs">${t('all', 'All')}${t('prog', 'In progress')}${t('sold', 'Sold')}</div>
+    ${list.length ? list.map(x => carCard(x.c)).join('') : `<div class="card empty"><div class="av">${ic('car')}</div><b>No cars here yet</b>Tap + to add a car.</div>`}
+  </div>`;
+}
+function viewCar(id) {
+  const c = Store.cars.find(x => x.id === id);
+  if (!c) return `<div class="top"><button class="ibtn" onclick="history.back()">${ic('back')}</button><h1>Not found</h1></div><div class="wrap"><div class="card empty"><b>This car was deleted</b><a class="link" href="#/cars">Back to cars</a></div></div>`;
+  const k = calc(c), st = c.stages || {}, ed = Store.canEdit, dis = ed ? '' : 'disabled';
+  let prev = null;
+  const tl = STAGES.map(s => {
+    const v = st[s.k] || '';
+    const gap = v && prev ? daysBetween(prev, v) : null;
+    if (v) prev = v;
+    const insp = s.k === 'inspected' ? inspBlock(c, ed) : '';
+    return `${insp}<div class="st ${v ? 'done' : ''}"><div class="dot">${v ? ic('check') : ''}</div><div class="c"><div><b>${s.l}</b>${gap != null ? `<small>${gap === 0 ? 'same day' : '+' + plural(gap, 'day')}</small>` : ''}</div>
+      ${ed ? `<button class="dchip ${v ? '' : 'empty'}" onclick="FY.stagePick('${c.id}','${s.k}')">${v ? fmtDate(v) : 'Set date'}</button>` : `<span class="dchip ro">${v ? fmtDate(v) : '—'}</span>`}</div></div>`;
+  }).join('');
+  const groups = (c.expenses || []).slice().sort((x, y) => (x.date || '').localeCompare(y.date || '')).map(e => `
+      <div class="line xr" ${ed ? `onclick="FY.expense('${c.id}','${e.id}')" style="cursor:pointer"` : ''}><div class="d"><b>${esc(e.desc || catL(e.cat))} <span class="xd">${fmtDate(e.date)}</span></b><small><i class="cdot" style="background:${CAT_COL[e.cat]}"></i>${catL(e.cat)}</small></div><div class="a">${fmtMoney(num(e.amount))}</div></div>`).join('');
+  const pcls = k.profit == null ? '' : k.profit >= 0 ? 'up' : 'down';
+  return `<div class="top"><button class="ibtn" aria-label="Back" onclick="location.hash='#/cars'">${ic('back')}</button>
+    <div style="flex:1;min-width:0"><h1>${esc(carName(c))}</h1><span class="sub">${esc(c.year || '')} · ${k.stageLabel}</span></div>${lockBtn()}</div>
+  <div class="wrap">
+    ${ed ? '' : `<div class="lockbar">${ic('lock')}<span>View only. Tap the lock and enter your PIN to edit.</span></div>`}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end">
+        <div><div style="font-size:12px;color:var(--ink3);font-weight:600">${k.isSold ? (k.profit >= 0 ? 'Profit' : 'Loss') : 'Spent so far'}</div>
+        <div style="font-size:30px;font-weight:800;letter-spacing:-1px" class="${pcls}">${k.isSold ? fmtMoney(k.profit, true) : fmtMoney(k.cost)}</div></div>
+        <div style="text-align:right"><div style="font-size:12px;color:var(--ink3);font-weight:600">${k.ongoing ? 'Day' : 'Completed in'}</div><div style="font-size:22px;font-weight:800">${k.days == null ? '—' : k.ongoing ? k.days : plural(k.days, 'day')}</div></div>
+      </div>
+      <div class="sum">
+        <div><small>Total cost</small><b>${fmtMoney(k.cost)}</b></div>
+        <div><small>Sold for</small><b>${k.sale ? fmtMoney(k.sale) : '—'}</b></div>
+        <div><small>Status</small><b style="font-size:13px">${k.status === 'done' ? 'Complete' : k.status === 'sold' ? 'Sold' : 'Active'}</b></div>
+        <div><small>ROI</small><b class="${pcls}">${fmtPct(k.roi)}</b></div>
+        <div><small>Margin</small><b class="${pcls}">${fmtPct(k.margin)}</b></div>
+        <div><small>Expenses</small><b>${(c.expenses || []).length}</b></div>
+      </div>
+    </div>
+    <div class="sec"><h2>Expenses</h2><span style="font-size:12px;color:var(--ink3);font-weight:600">${plural((c.expenses || []).length, 'item')}</span></div>
+    <div class="card exp">
+      <div class="exh"><div><small>Total cost</small><b>${fmtMoney(k.cost)}</b></div>${ed ? `<button class="addx" onclick="FY.expense('${c.id}')">${ic('plus')}Add expense</button>` : ''}</div>
+      ${k.cost > 0 ? `<div class="stk">${CATS.filter(x => k.byCat[x.k]).map(x => `<i style="width:${(k.byCat[x.k] / k.cost * 100).toFixed(2)}%;background:${CAT_COL[x.k]}"></i>`).join('')}</div>` : ''}
+      ${ed ? `<div class="qa">${CATS.filter(x => x.k !== 'bid' && x.k !== 'fee').map(x => `<button onclick="FY.expense('${c.id}',null,'${x.k}')">+ ${x.l}</button>`).join('')}</div>` : ''}
+      ${groups || `<div class="empty" style="padding:16px 0 4px">No expenses yet</div>`}
+    </div>
+    <div class="sec"><h2>Journey</h2><span style="font-size:12px;color:var(--ink3);font-weight:600">${Math.round(k.progress * 100)}% done</span></div>
+    <div class="card"><div class="tl">${tl}</div></div>
+    <div class="sec"><h2>Sale</h2></div>
+    <div class="card">
+      <div class="row2"><div class="fld"><label>Asking price</label><div class="money"><input inputmode="decimal" ${dis} value="${c.askingPrice || ''}" placeholder="0" onchange="FY.field('${c.id}','askingPrice',this.value)"></div></div>
+      <div class="fld"><label>Sale price</label><div class="money"><input inputmode="decimal" ${dis} value="${k.sale || ''}" placeholder="0" onchange="FY.field('${c.id}','salePrice',this.value)"></div></div></div>
+      <div class="fld" style="margin:0"><label>Notes</label><input ${dis} value="${esc(c.notes || '')}" placeholder="Buyer name, phone, anything else" onchange="FY.field('${c.id}','notes',this.value)"></div>
+    </div>
+    <div class="sec"><h2>Share and export</h2></div>
+    <div class="exports">
+      <button onclick="FY.shareCar('${c.id}')">${ic('send')}WhatsApp</button>
+      <button onclick="FY.pdfCar('${c.id}')">${ic('file')}PDF</button>
+      <button onclick="FY.excel('${c.id}')">${ic('table')}Excel</button>
+    </div>
+    ${ed ? `<div style="display:flex;gap:10px;margin-top:22px"><button class="btn sec2" onclick="FY.editCar('${c.id}')">${ic('edit')}Edit car</button><button class="btn sec2" style="color:var(--down)" onclick="FY.delCar('${c.id}')">${ic('trash')}Delete</button></div>` : ''}
+  </div>`;
+}
+function inspBlock(c, ed) {
+  const list = (c.inspections || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  return `<div class="insp">${list.map(i => `<div class="it" ${ed ? `onclick="FY.insp('${c.id}','${i.id}')" style="cursor:pointer"` : ''}><span>${ic('shield').replace('class="i ', 'style="width:15px;height:15px;vertical-align:-3px;margin-right:4px" class="i ')}${esc(i.type || 'Inspection')} · ${fmtDateS(i.date)}</span><span class="${i.result === 'pass' ? 'pass' : 'fail'}">${i.result === 'pass' ? 'Pass' : 'Fail'}</span></div>`).join('')}
+    ${ed ? `<button class="link" style="text-align:left;padding:4px 2px" onclick="FY.insp('${c.id}')">+ Add inspection</button>` : (list.length ? '' : '<small style="color:var(--ink3)">No inspections yet</small>')}</div>`;
+}
+function periodCars() {
+  const p = state.period, y = String(new Date().getFullYear()), mk = monthKey(today());
+  return Store.cars.filter(c => {
+    const k = calc(c);
+    if (p === 'all') return true;
+    const d = k.closeDate || c.stages?.won || '';
+    if (p === 'month') return monthKey(d) === mk;
+    if (p === 'year') return d.slice(0, 4) === y;
+    return d.slice(0, 4) === p;
+  });
+}
+function viewReports() {
+  const cars = periodCars(), s = stats(cars);
+  const years = [...new Set(Store.cars.map(c => (calc(c).closeDate || c.stages?.won || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  const cy = String(new Date().getFullYear());
+  const t = (k, l) => `<button class="tab ${state.period === k ? 'on' : ''}" onclick="FY.period('${k}')">${l}</button>`;
+  const catTot = {}; let catSum = 0;
+  s.sold.forEach(x => Object.entries(x.k.byCat).forEach(([k, v]) => { catTot[k] = (catTot[k] || 0) + v; catSum += v; }));
+  const catRows = CATS.filter(c => catTot[c.k]).sort((a, b) => catTot[b.k] - catTot[a.k]).map(c => {
+    const v = catTot[c.k], pc = catSum ? v / catSum : 0;
+    return `<div class="cb"><div class="r">${c.l} <span>${fmtMoney(v)} · ${(pc * 100).toFixed(0)}%</span></div><div class="b"><i style="width:${Math.max(2, pc * 100)}%"></i></div></div>`;
+  }).join('');
+  const months = {};
+  s.sold.forEach(x => { const m = monthKey(x.k.closeDate); if (!m) return; months[m] = months[m] || {n: 0, rev: 0, cost: 0, p: 0}; months[m].n++; months[m].rev += x.k.sale; months[m].cost += x.k.cost; months[m].p += x.k.profit; });
+  const mRows = Object.keys(months).sort().reverse().map(m => `<tr><td>${monthName(m)}</td><td>${months[m].n}</td><td>${fmtMoney(months[m].rev)}</td><td class="${months[m].p >= 0 ? 'up' : 'down'}">${fmtMoney(months[m].p, true)}</td></tr>`).join('');
+  const ranked = s.sold.slice().sort((a, b) => b.k.profit - a.k.profit);
+  const rk = (arr) => arr.map((x, i) => `<a class="rank" href="#/car/${x.c.id}"><span class="n">${i + 1}</span><span class="x">${esc(carName(x.c))} ${esc(x.c.year || '')}</span><b class="${x.k.profit >= 0 ? 'up' : 'down'}">${fmtMoney(x.k.profit, true)}</b></a>`).join('');
+  const fastest = s.sold.filter(x => x.k.days != null).sort((a, b) => a.k.days - b.k.days);
+  return `<div class="top"><h1>Reports</h1>${lockBtn()}</div><div class="wrap">
+    <div class="tabs">${t('month', 'This month')}${t('year', 'This year')}${t('all', 'All time')}${years.filter(y => y !== cy).map(y => t(y, y)).join('')}</div>
+    <div class="hero"><div class="lbl">Net profit · ${state.period === 'month' ? 'this month' : state.period === 'year' ? 'this year' : state.period === 'all' ? 'all time' : state.period}</div><div class="big">${fmtMoney(s.profit, true)}</div>
+      <div class="row"><span class="chip-w gold">ROI ${fmtPct(s.roi)}</span><span class="chip-w">Margin ${fmtPct(s.margin)}</span><span class="chip-w">${plural(s.sold.length, 'car')} sold</span></div></div>
+    <div class="grid">
+      <div class="kpi"><div class="l">${ic('trend')}Sales revenue</div><div class="v">${fmtMoney(s.revenue)}</div></div>
+      <div class="kpi"><div class="l">${ic('wallet')}Cost of sold cars</div><div class="v">${fmtMoney(s.soldCost)}</div></div>
+      <div class="kpi"><div class="l">${ic('clock')}Avg days</div><div class="v">${s.days == null ? '—' : Math.round(s.days)}</div></div>
+      <div class="kpi"><div class="l">${ic('wrench')}Still in progress</div><div class="v">${s.prog.length} <small style="font-size:12px;color:var(--ink3);font-weight:600">${fmtMoney(s.tied)}</small></div></div>
+    </div>
+    <div class="sec"><h2>Profit and loss</h2></div>
+    <div class="card">
+      <div class="line"><div class="d"><b>Sales revenue</b></div><div class="a">${fmtMoney(s.revenue)}</div></div>
+      ${CATS.filter(c => catTot[c.k]).map(c => `<div class="line"><div class="d"><b style="font-weight:500;color:var(--ink2)">Less: ${c.l}</b></div><div class="a" style="color:var(--ink2)">−${fmtMoney(catTot[c.k])}</div></div>`).join('')}
+      <div class="tot"><span>Net profit</span><span class="${s.profit >= 0 ? 'up' : 'down'}">${fmtMoney(s.profit, true)}</span></div>
+      <p class="note" style="margin:12px 0 0">Profit only counts cars that are sold and have a sale price. Cars still in progress are shown above as money tied up.</p>
+    </div>
+    ${catRows ? `<div class="sec"><h2>Where the money goes</h2></div><div class="card">${catRows}</div>` : ''}
+    ${mRows ? `<div class="sec"><h2>Monthly summary</h2></div><div class="card"><table class="t"><tr><th>Month</th><th>Cars</th><th>Sales</th><th>Profit</th></tr>${mRows}</table></div>` : ''}
+    ${ranked.length ? `<div class="sec"><h2>Best cars</h2></div><div class="card">${rk(ranked.slice(0, 3))}</div>` : ''}
+    ${ranked.length > 3 ? `<div class="sec"><h2>Weakest cars</h2></div><div class="card">${rk(ranked.slice(-3).reverse())}</div>` : ''}
+    ${fastest.length ? `<div class="sec"><h2>Fastest flips</h2></div><div class="card">${fastest.slice(0, 3).map((x, i) => `<a class="rank" href="#/car/${x.c.id}"><span class="n">${i + 1}</span><span class="x">${esc(carName(x.c))}</span><b>${plural(x.k.days, 'day')}</b></a>`).join('')}</div>` : ''}
+    <div class="sec"><h2>Export report</h2></div>
+    <div class="exports"><button onclick="FY.shareReport()">${ic('send')}WhatsApp</button><button onclick="FY.pdfReport()">${ic('file')}PDF</button><button onclick="FY.excel()">${ic('table')}Excel</button></div>
+  </div>`;
+}
+function viewSettings() {
+  const fire = Store.mode === 'fire';
+  const row = (icn, t, s, fn, col) => `<button class="set" onclick="${fn}"><div class="av" ${col ? `style="background:${col}"` : ''}>${ic(icn)}</div><div class="x"><b>${t}</b><small>${s}</small></div></button>`;
+  return `<div class="top"><h1>Settings</h1>${lockBtn()}</div><div class="wrap">
+    <div class="card" style="display:flex;gap:14px;align-items:center">${LOGO.replace('class="logo"', 'style="width:56px;height:56px;border-radius:16px;flex:none"')}<div><b style="font-size:18px">FlipYard</b><div style="font-size:13px;color:var(--ink2)">${fire ? `Synced with Firebase · <code>${esc(Store.projectId)}</code>` : 'Demo mode · data on this phone only'}</div></div></div>
+    <div class="sec"><h2>Editing</h2></div>
+    <div class="card" style="padding:2px 16px">
+      ${Store.canEdit ? row('lock', 'Lock now', 'Back to view only on this phone', 'FY.toggleLock()') : row('unlock', 'Unlock editing', 'Enter your 4-digit PIN', 'FY.toggleLock()')}
+      ${row('key', 'Create PIN', fire ? 'First time only, after connecting Firebase' : 'Demo PIN is 1234', 'FY.createPin()')}
+      ${row('refresh', 'Change PIN', 'Needs your current PIN', 'FY.changePin()')}
+    </div>
+    <div class="sec"><h2>Data</h2></div>
+    <div class="card" style="padding:2px 16px">
+      ${row('cloud', fire ? 'Firebase connection' : 'Connect Firebase', fire ? (Store.cfgSrc === 'file' ? 'Set in config.js for everyone' : 'Saved on this phone only') : 'Paste your Firebase config', 'FY.setup()')}
+      ${!fire ? row('back2', 'Reset demo data', 'Restore the sample cars', 'FY.resetDemo()', 'var(--gold-l);color:#8A6400') : ''}
+      ${row('table', 'Export everything to Excel', 'All cars and expense lines', 'FY.excel()')}
+    </div>
+    <p class="note" style="margin-top:16px">Anyone with the app link can view your cars and reports. Adding, editing and deleting need your PIN. Once unlocked, this phone stays unlocked until you tap Lock.</p>
+    <p style="text-align:center;color:var(--ink3);font-size:12px;margin-top:20px">FlipYard v1.4</p>
+  </div>`;
+}
+
+/* ============ date picker & memory ============ */
+function dateField(id, v, title) {
+  return `<button type="button" class="dfield ${v ? '' : 'ph'}" id="${id}" data-v="${v || ''}" data-t="${esc(title || 'Select date')}" onclick="FY.dpick(this)">${ic('calendar')}<span>${v ? fmtDate(v) : 'Select date'}</span></button>`;
+}
+function pickDate(cur, onPick, title, opts = {}) {
+  const old = $('#ov2'); if (old) old.remove();
+  const base = new Date((cur || opts.hint || today()) + 'T00:00:00');
+  let y = base.getFullYear(), m = base.getMonth();
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov2'; ov.style.zIndex = 70;
+  const draw = () => {
+    const start = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), t = today();
+    let cells = ''; for (let i = 0; i < start; i++) cells += '<span></span>';
+    for (let d = 1; d <= dim; d++) {
+      const v = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      cells += `<button data-v="${v}" class="${v === cur ? 'on' : ''} ${v === t ? 'td' : ''}">${d}</button>`;
+    }
+    ov.innerHTML = `<div class="sh"><div class="grab"></div><h3>${esc(title || 'Select date')}</h3>
+      <div class="calh"><button data-a="p" aria-label="Previous month">${ic('back')}</button><b>${new Date(y, m, 1).toLocaleDateString('en-AU', {month: 'long', year: 'numeric'})}</b><button data-a="n" aria-label="Next month">${ic('next')}</button></div>
+      <div class="calw">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="calg">${cells}</div>
+      <div class="row2" style="margin-top:14px">${opts.clear && cur ? `<button class="btn sec2" data-a="c" style="color:var(--down)">Clear date</button>` : `<button class="btn sec2" data-a="x">Cancel</button>`}<button class="btn dark" data-a="t">Today</button></div></div>`;
+  };
+  draw();
+  ov.addEventListener('click', e => {
+    if (e.target === ov) return ov.remove();
+    const b = e.target.closest('button'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'p') { if (--m < 0) { m = 11; y--; } return draw(); }
+    if (a === 'n') { if (++m > 11) { m = 0; y++; } return draw(); }
+    if (a === 'x') return ov.remove();
+    if (a === 'c') { ov.remove(); return onPick(''); }
+    if (a === 't') { ov.remove(); return onPick(today()); }
+    if (b.dataset.v) { ov.remove(); onPick(b.dataset.v); }
+  });
+  document.body.appendChild(ov);
+}
+function freq(list) {
+  const m = new Map();
+  list.forEach(v => { v = (v || '').trim(); if (!v) return; const k = v.toLowerCase(); const o = m.get(k) || {v, n: 0}; o.n++; m.set(k, o); });
+  return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 12).map(o => ({v: o.v}));
+}
+function expMemory(cat) {
+  const m = new Map();
+  Store.cars.forEach(c => (c.expenses || []).forEach(e => {
+    if (e.cat !== cat || !e.desc || e.ref) return;
+    const k = e.desc.trim().toLowerCase(); const o = m.get(k) || {v: e.desc.trim(), n: 0, date: ''};
+    o.n++; if ((e.date || '') >= o.date) { o.date = e.date || ''; o.amount = num(e.amount); }
+    m.set(k, o);
+  }));
+  return [...m.values()].sort((a, b) => b.n - a.n || b.date.localeCompare(a.date)).slice(0, 12);
+}
+function chips(el, items, onTap, extra) {
+  if (!el) return;
+  el.style.display = items.length ? '' : 'none';
+  el.innerHTML = items.map((o, i) => `<button type="button" data-i="${i}">${esc(o.v)}${extra && extra(o) ? `<small>${esc(extra(o))}</small>` : ''}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) onTap(items[+b.dataset.i].v, items[+b.dataset.i]); };
+}
+
+/* ============ home actions ============ */
+function pickCar(title, filter, onPick, emptyMsg) {
+  if (!Store.canEdit) return askPin();
+  const lbl = {workshop: 'In workshop', market: 'Marketplace', sold: 'Sold'};
+  const l = Store.cars.map(c => ({c, g: group(c), k: calc(c)})).filter(x => filter(x.g))
+    .sort((a, b) => (a.g === 'sold') - (b.g === 'sold') || (b.c.stages?.won || '').localeCompare(a.c.stages?.won || ''));
+  if (!l.length) return toast(emptyMsg || 'Add a car first');
+  sheet(`<h3>${title}</h3><div style="max-height:62vh;overflow-y:auto">${l.map(x => `<button class="set" data-id="${x.c.id}"><div class="av">${ic('car')}</div><div class="x"><b>${esc(carName(x.c))} ${esc(x.c.year || '')}</b><small>${lbl[x.g]} · ${x.k.stageLabel}</small></div>${ic('next')}</button>`).join('')}</div>`,
+    ov => ov.querySelector('.sh').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) onPick(b.dataset.id); }));
+}
+function workshopSheet(id) {
+  const c = Store.cars.find(x => x.id === id), st = c.stages || {};
+  const keys = ['paid', 'towed', 'repair', 'parts', 'plates', 'inspected'];
+  sheet(`<h3>${esc(carName(c))} ${esc(c.year || '')}</h3><p style="color:var(--ink2);margin:-8px 0 10px;font-size:13.5px">Tap a step to set its date</p>
+    <div class="card" style="box-shadow:none;background:#F8F8FA;padding:4px 14px">${keys.map(k => { const s0 = STAGES.find(s => s.k === k);
+      return `<div class="line"><div class="d"><b>${s0.l}</b></div><button class="dchip ${st[k] ? '' : 'empty'}" data-k="${k}">${st[k] ? fmtDate(st[k]) : 'Set date'}</button></div>`; }).join('')}</div>
+    <div class="row2" style="margin-top:14px"><button class="btn sec2" data-a="exp">${ic('wrench')}Add repair cost</button><button class="btn sec2" data-a="insp">${ic('shield')}Add inspection</button></div>
+    <button class="btn dark" style="margin-top:10px" data-a="open">Open full car page</button>`,
+    ov => ov.querySelector('.sh').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k) { const k = b.dataset.k; const i = STAGES.findIndex(s => s.k === k); let hint = null; for (let j = i - 1; j >= 0; j--) if (st[STAGES[j].k]) { hint = st[STAGES[j].k]; break; }
+        return pickDate(st[k] || '', async v => { await FY.stage(id, k, v); workshopSheet(id); }, STAGES[i].l, {clear: true, hint}); }
+      if (b.dataset.a === 'exp') return expenseSheet(id, null, 'labour');
+      if (b.dataset.a === 'insp') return inspSheet(id);
+      if (b.dataset.a === 'open') { closeSheet(); location.hash = '#/car/' + id; }
+    }));
+}
+function listSheet(id) {
+  const c = getCar(id); c.stages = c.stages || {}; c.expenses = c.expenses || [];
+  sheet(`<h3>List for sale</h3><p style="color:var(--ink2);margin:-8px 0 12px;font-size:13.5px">${esc(carName(c))} ${esc(c.year || '')} · cost so far ${fmtMoney(calc(c).cost)}</p>
+    <div class="fld"><label>Listed on</label>${dateField('ld', c.stages.listed || today(), 'Listed on')}</div>
+    <div class="row2"><div class="fld"><label>Asking price</label><div class="money"><input id="ap" inputmode="decimal" placeholder="0" value="${c.askingPrice || ''}"></div></div>
+    <div class="fld"><label>Ad cost (optional)</label><div class="money"><input id="ac" inputmode="decimal" placeholder="0"></div></div></div>
+    <button class="btn" id="sv">${ic('tag')}List on marketplace</button>`,
+    ov => ov.querySelector('#sv').onclick = async () => {
+      c.stages.listed = $('#ld').dataset.v || today();
+      const ap = num($('#ap').value); if (ap) c.askingPrice = ap;
+      const ac = num($('#ac').value); if (ac) c.expenses.push({id: uid(), cat: 'ads', desc: 'Listing ad', amount: ac, date: c.stages.listed});
+      closeSheet(); try { await Store.save(c); toast('Listed on marketplace'); } catch (e) {}
+    });
+}
+function saleSheet(id) {
+  const c = getCar(id); c.stages = c.stages || {};
+  const k = calc(c);
+  sheet(`<h3>Record a sale</h3><p style="color:var(--ink2);margin:-8px 0 12px;font-size:13.5px">${esc(carName(c))} ${esc(c.year || '')} · total cost ${fmtMoney(k.cost)}</p>
+    <div class="fld"><label>Sale price</label><div class="money"><input id="sp" inputmode="decimal" placeholder="0" value="${c.salePrice || c.askingPrice || ''}"></div></div>
+    <p id="pp" style="margin:-4px 0 12px;font-weight:800;font-size:15px"></p>
+    <div class="row2"><div class="fld"><label>Sold on</label>${dateField('sd', c.stages.sold || today(), 'Sold on')}</div>
+    <div class="fld"><label>Money received</label>${dateField('rd', c.stages.received || '', 'Money received on')}</div></div>
+    <div class="fld"><label>Buyer and notes (optional)</label><input id="bn" value="${esc(c.notes || '')}" placeholder="Buyer name, phone"></div>
+    <p class="err"></p>
+    <button class="btn" id="sv" style="background:var(--up)">${ic('check')}Save sale</button>`,
+    ov => {
+      const sp = ov.querySelector('#sp'), pp = ov.querySelector('#pp');
+      const upd = () => { const v = num(sp.value); if (!v) { pp.textContent = ''; return; } const pr = v - k.cost; pp.className = pr >= 0 ? 'up' : 'down'; pp.textContent = `${pr >= 0 ? 'Profit' : 'Loss'} ${fmtMoney(pr, true)} · ROI ${fmtPct(k.cost ? pr / k.cost : null)}`; };
+      sp.addEventListener('input', upd); upd(); setTimeout(() => sp.focus(), 250);
+      ov.querySelector('#sv').onclick = async () => {
+        const v = num(sp.value); if (!(v > 0)) return err('Enter the sale price');
+        c.salePrice = v; c.stages.sold = $('#sd').dataset.v || today();
+        if ($('#rd').dataset.v) c.stages.received = $('#rd').dataset.v;
+        if (!c.stages.listed) c.stages.listed = c.stages.sold;
+        c.notes = $('#bn').value.trim();
+        closeSheet(); try { await Store.save(c); toast('Sale saved'); } catch (e) {}
+      };
+    });
+}
+function exportSheet() {
+  state.period = 'all';
+  sheet(`<h3>Share profit and loss</h3><p style="color:var(--ink2);margin:-8px 0 14px;font-size:13.5px">All-time report</p>
+    <div class="exports"><button onclick="FY.close();FY.shareReport()">${ic('send')}WhatsApp</button><button onclick="FY.close();FY.pdfReport()">${ic('file')}PDF</button><button onclick="FY.close();FY.excel()">${ic('table')}Excel</button></div>`);
+}
+
+/* ============ sheets ============ */
+function sheet(html, onMount) {
+  closeSheet();
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov';
+  ov.innerHTML = `<div class="sh" role="dialog"><div class="grab"></div>${html}</div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeSheet(); });
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  onMount && onMount(ov);
+}
+function closeSheet() { const o = $('#ov'); if (o) o.remove(); const o2 = $('#ov2'); if (o2) o2.remove(); document.body.style.overflow = ''; }
+const err = (msg) => { const e = $('#ov .err'); if (e) e.textContent = msg || ''; };
+
+function pinSheet(title, sub, onDone) {
+  let pin = '';
+  sheet(`<h3 style="text-align:center">${title}</h3><p style="text-align:center;color:var(--ink2);margin:-8px 0 10px;font-size:13.5px">${sub}</p>
+    <div class="pindots" id="pd"><i></i><i></i><i></i><i></i></div><p class="err" style="text-align:center;margin:8px 0 0;min-height:20px"></p>
+    <div class="pinpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button data-n="x" aria-label="Cancel">${ic('x')}</button><button data-n="0">0</button><button data-n="b" aria-label="Delete">${ic('back')}</button></div>`,
+    ov => {
+      const dots = () => ov.querySelectorAll('#pd i').forEach((d, i) => d.classList.toggle('f', i < pin.length));
+      ov.querySelector('.pinpad').addEventListener('click', async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const n = b.dataset.n;
+        if (n === 'x') return closeSheet();
+        if (n === 'b') { pin = pin.slice(0, -1); dots(); return; }
+        if (pin.length >= 4) return;
+        pin += n; dots(); err('');
+        if (pin.length === 4) {
+          const p = pin; const msg = await onDone(p);
+          if (msg === 'NEXT') { pin = ''; setTimeout(dots, 150); return; }
+          if (msg) { err(msg); const pd = ov.querySelector('#pd'); pd.classList.remove('shake'); void pd.offsetWidth; pd.classList.add('shake'); pin = ''; setTimeout(dots, 300); }
+        }
+      });
+    });
+}
+function askPin() {
+  pinSheet('Enter PIN', 'Unlock editing on this phone', async p => {
+    const m = await Store.unlock(p); if (!m) { closeSheet(); toast('Editing unlocked'); } return m;
+  });
+}
+
+/* ============ actions ============ */
+const getCar = id => JSON.parse(JSON.stringify(Store.cars.find(c => c.id === id)));
+window.FY = {
+  filter(k) { state.filter = k; render(); },
+  period(k) { state.period = k; render(); },
+  toggleLock() { if (Store.canEdit) { Store.lock(); toast('Locked — view only'); } else askPin(); },
+  addCar() { if (!Store.canEdit) return askPin(); carSheet(); },
+  editCar(id) { carSheet(getCar(id)); },
+  async delCar(id) {
+    const c = Store.cars.find(x => x.id === id);
+    sheet(`<h3>Delete ${esc(carName(c))}?</h3><p style="color:var(--ink2);margin-top:-6px">This removes the car and all its expenses for everyone. It can't be undone.</p>
+      <div class="row2" style="margin-top:16px"><button class="btn sec2" onclick="FY.close()">Cancel</button><button class="btn" id="dy">Delete</button></div>`,
+      ov => ov.querySelector('#dy').onclick = async () => { closeSheet(); await Store.remove(id); location.hash = '#/cars'; toast('Car deleted'); });
+  },
+  close: closeSheet,
+  async stage(id, k, v) {
+    const c = getCar(id); c.stages = c.stages || {};
+    if (v) c.stages[k] = v; else delete c.stages[k];
+    try { await Store.save(c); } catch (e) {}
+  },
+  async field(id, k, v) {
+    const c = getCar(id); c[k] = (k === 'salePrice' || k === 'askingPrice') ? num(v) : v;
+    try { await Store.save(c); } catch (e) {}
+  },
+  expense(carId, expId, cat) { expenseSheet(carId, expId, cat); },
+  quickExpense() { pickCar('Add expense to which car?', () => true, id => expenseSheet(id)); },
+  homeAdd(key) {
+    if (key === 'pl') return exportSheet();
+    if (!Store.canEdit) return askPin();
+    if (key === 'bought') return carSheet();
+    if (key === 'expenses') return FY.quickExpense();
+    if (key === 'workshop') return pickCar('Update which car?', g => g === 'workshop', workshopSheet, 'No cars in the workshop. Add a won car first.');
+    if (key === 'market') return pickCar('List which car for sale?', g => g !== 'sold', listSheet, 'No cars ready to list.');
+    if (key === 'sold') return pickCar('Which car was sold?', g => g !== 'sold', saleSheet, 'No unsold cars.');
+  },
+  stagePick(id, k) {
+    const c = Store.cars.find(x => x.id === id), st = c.stages || {};
+    const i = STAGES.findIndex(s => s.k === k);
+    let hint = null; for (let j = i - 1; j >= 0; j--) if (st[STAGES[j].k]) { hint = st[STAGES[j].k]; break; }
+    pickDate(st[k] || '', v => FY.stage(id, k, v), STAGES[i].l, {clear: true, hint});
+  },
+  dpick(el) {
+    pickDate(el.dataset.v, v => { if (!v) return; el.dataset.v = v; el.classList.remove('ph'); el.querySelector('span').textContent = fmtDate(v); }, el.dataset.t || 'Select date');
+  },
+  insp(carId, inspId) { inspSheet(carId, inspId); },
+  createPin() {
+    let first = null;
+    pinSheet('Create PIN', 'Choose a 4-digit PIN', async p => {
+      if (!first) { first = p; $('#ov h3').textContent = 'Confirm PIN'; $('#ov p').textContent = 'Enter the same PIN again'; return 'NEXT'; }
+      if (p !== first) { first = null; $('#ov h3').textContent = 'Create PIN'; $('#ov p').textContent = 'Choose a 4-digit PIN'; return "PINs didn't match. Try again."; }
+      const m = await Store.createPin(p); if (m) return m;
+      if (Store.mode === 'demo') { await Store.unlock(p); }
+      closeSheet(); toast('PIN created — editing unlocked'); return null;
+    });
+  },
+  changePin() {
+    let old = null, nw = null;
+    pinSheet('Change PIN', 'Enter your current PIN', async p => {
+      if (!old) { old = p; $('#ov p').textContent = 'Enter a new 4-digit PIN'; return 'NEXT'; }
+      if (!nw) { nw = p; $('#ov p').textContent = 'Enter the new PIN again'; return 'NEXT'; }
+      if (p !== nw) { nw = null; $('#ov p').textContent = 'Enter a new 4-digit PIN'; return "PINs didn't match"; }
+      const m = await Store.changePin(old, nw);
+      if (m) { old = null; nw = null; $('#ov p').textContent = 'Enter your current PIN'; return m; }
+      closeSheet(); toast('PIN changed'); return null;
+    });
+  },
+  setup() { setupSheet(); },
+  resetDemo() { if (!Store.canEdit) return askPin(); localStorage.removeItem('fy_demo_cars'); Store.initDemo(); toast('Demo data restored'); },
+  shareCar(id) { window.open('https://wa.me/?text=' + encodeURIComponent(carText(Store.cars.find(c => c.id === id))), '_blank'); },
+  shareReport() { window.open('https://wa.me/?text=' + encodeURIComponent(reportText()), '_blank'); },
+  pdfCar(id) { $('#print').innerHTML = carPrint(Store.cars.find(c => c.id === id)); setTimeout(() => window.print(), 50); },
+  pdfReport() { $('#print').innerHTML = reportPrint(); setTimeout(() => window.print(), 50); },
+  excel(id) { exportExcel(id); }
+};
+
+function carSheet(car) {
+  const isNew = !car;
+  sheet(`<h3>${isNew ? 'Add a car' : 'Edit car'}</h3>
+    <div class="fld"><label>Make</label><input id="mk" placeholder="Toyota" value="${esc(car?.make || '')}" autocapitalize="words"></div>
+    <div class="sugg" id="smk"></div>
+    <div class="row2"><div class="fld"><label>Model</label><input id="md" placeholder="Corolla" value="${esc(car?.model || '')}" autocapitalize="words"></div>
+    <div class="fld"><label>Year</label><input id="yr" inputmode="numeric" maxlength="4" placeholder="2018" value="${esc(car?.year || '')}"></div></div>
+    <div class="sugg" id="smd"></div>
+    ${isNew ? `<div class="fld"><label>Auction won on</label>${dateField('wd', today(), 'Auction won on')}</div>
+    <div class="row2"><div class="fld"><label>Winning bid</label><div class="money"><input id="bid" inputmode="decimal" placeholder="0"></div></div>
+    <div class="fld"><label>Buyer fee</label><div class="money"><input id="fee" inputmode="decimal" placeholder="0"></div></div></div>` : ''}
+    <p class="err"></p>
+    <button class="btn" id="sv">${ic('check')}${isNew ? 'Add car' : 'Save'}</button>`,
+    ov => {
+      const mk = ov.querySelector('#mk'), md = ov.querySelector('#md');
+      const drawMd = () => chips(ov.querySelector('#smd'), freq(Store.cars.filter(x => (x.make || '').toLowerCase() === mk.value.trim().toLowerCase()).map(x => x.model)), v => { md.value = v; });
+      chips(ov.querySelector('#smk'), freq(Store.cars.map(x => x.make)), v => { mk.value = v; drawMd(); });
+      drawMd(); mk.addEventListener('input', drawMd);
+      if (isNew) mk.focus();
+      ov.querySelector('#sv').onclick = async () => {
+        const make = $('#mk').value.trim(), model = $('#md').value.trim(), year = $('#yr').value.trim();
+        if (!make) return err('Enter the make');
+        if (!model) return err('Enter the model');
+        if (year && !/^(19|20)\d\d$/.test(year)) return err('Enter a 4-digit year');
+        let c;
+        if (isNew) {
+          const wd = $('#wd').dataset.v || today();
+          c = {id: uid(), make, model, year, salePrice: 0, notes: '', createdAt: new Date().toISOString(), stages: {won: wd}, inspections: [], expenses: []};
+          const bid = num($('#bid').value), fee = num($('#fee').value);
+          if (bid) c.expenses.push({id: uid(), cat: 'bid', desc: 'Pickles winning bid', amount: bid, date: wd});
+          if (fee) c.expenses.push({id: uid(), cat: 'fee', desc: 'Buyer fee', amount: fee, date: wd});
+        } else { c = car; c.make = make; c.model = model; c.year = year; }
+        closeSheet();
+        try { await Store.save(c); if (isNew) location.hash = '#/car/' + c.id; toast(isNew ? 'Car added' : 'Saved'); } catch (e) {}
+      };
+    });
+}
+function expenseSheet(carId, expId, preCat) {
+  const car = getCar(carId); car.expenses = car.expenses || [];
+  const ex = expId ? car.expenses.find(e => e.id === expId) : null;
+  let cat = ex?.cat || preCat || 'parts';
+  sheet(`<h3>${ex ? 'Edit expense' : 'Add expense'}</h3>
+    <div class="cats">${CATS.map(c => `<button class="cat ${c.k === cat ? 'on' : ''}" data-k="${c.k}">${c.l}</button>`).join('')}</div>
+    <div class="fld"><label>Amount</label><div class="money"><input id="am" inputmode="decimal" placeholder="0" value="${ex ? num(ex.amount) : ''}"></div></div>
+    <div class="fld"><label>Description</label><input id="ds" placeholder="Front bumper" value="${esc(ex?.desc || '')}"></div>
+    <div class="sugg" id="sds"></div>
+    <div class="fld"><label>Date</label>${dateField('dd', ex?.date || today(), 'Expense date')}</div>
+    <p class="err"></p>
+    <button class="btn" id="sv">${ic('check')}${ex ? 'Save' : 'Add expense'}</button>
+    ${ex ? `<button class="btn ghost" id="dl" style="margin-top:6px">${ic('trash')}Delete expense</button>` : ''}`,
+    ov => {
+      const am = ov.querySelector('#am'), ds = ov.querySelector('#ds');
+      const drawS = () => chips(ov.querySelector('#sds'), expMemory(cat), (v, o) => { ds.value = v; if (!num(am.value) && o.amount) am.value = o.amount; }, o => o.amount ? fmtMoney(o.amount) : '');
+      drawS();
+      ov.querySelector('.cats').onclick = e => { const b = e.target.closest('.cat'); if (!b) return; cat = b.dataset.k; ov.querySelectorAll('.cat').forEach(x => x.classList.toggle('on', x === b)); drawS(); };
+      setTimeout(() => ov.querySelector('#am').focus(), 250);
+      ov.querySelector('#sv').onclick = async () => {
+        const amount = num($('#am').value);
+        if (!(amount > 0)) return err('Enter an amount');
+        const rec = {id: ex?.id || uid(), cat, desc: $('#ds').value.trim(), amount, date: $('#dd').dataset.v || today()};
+        if (ex) car.expenses = car.expenses.map(e => e.id === ex.id ? {...e, ...rec} : e); else car.expenses.push(rec);
+        closeSheet(); try { await Store.save(car); toast(ex ? 'Saved' : 'Expense added'); } catch (e) {}
+      };
+      const dl = ov.querySelector('#dl');
+      if (dl) dl.onclick = async () => { car.expenses = car.expenses.filter(e => e.id !== ex.id); closeSheet(); try { await Store.save(car); toast('Expense deleted'); } catch (e) {} };
+    });
+}
+function inspSheet(carId, inspId) {
+  const car = getCar(carId); car.inspections = car.inspections || []; car.expenses = car.expenses || [];
+  const it = inspId ? car.inspections.find(i => i.id === inspId) : null;
+  const linked = it ? car.expenses.find(e => e.ref === it.id) : null;
+  let res = it?.result || 'pass';
+  sheet(`<h3>${it ? 'Edit inspection' : 'Add inspection'}</h3>
+    <div class="seg"><button class="${res === 'pass' ? 'on g' : ''}" data-r="pass">Pass</button><button class="${res === 'fail' ? 'on o' : ''}" data-r="fail">Fail</button></div>
+    <div class="fld"><label>Inspection type</label><input id="ty" placeholder="Roadworthy, safety certificate…" value="${esc(it?.type || '')}"></div>
+    <div class="sugg" id="sty"></div>
+    <div class="row2"><div class="fld"><label>Date</label>${dateField('dd', it?.date || today(), 'Inspection date')}</div>
+    <div class="fld"><label>Fee (optional)</label><div class="money"><input id="fe" inputmode="decimal" placeholder="0" value="${linked ? num(linked.amount) : ''}"></div></div></div>
+    <p class="note" style="margin:0 0 12px">The fee is added to expenses under Inspection automatically.</p>
+    <button class="btn" id="sv">${ic('check')}${it ? 'Save' : 'Add inspection'}</button>
+    ${it ? `<button class="btn ghost" id="dl" style="margin-top:6px">${ic('trash')}Delete inspection</button>` : ''}`,
+    ov => {
+      const types = freq([].concat(...Store.cars.map(x => (x.inspections || []).map(i => (i.type || '').replace(/ \(failed\)$/, '')))).concat(['Roadworthy', 'Safety certificate', 'Rego inspection']));
+      chips(ov.querySelector('#sty'), types, v => { ov.querySelector('#ty').value = v; });
+      ov.querySelector('.seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; res = b.dataset.r; ov.querySelectorAll('.seg button').forEach(x => { x.className = x === b ? ('on ' + (res === 'pass' ? 'g' : 'o')) : ''; }); };
+      ov.querySelector('#sv').onclick = async () => {
+        const rec = {id: it?.id || uid(), type: $('#ty').value.trim() || 'Inspection', date: $('#dd').dataset.v || today(), result: res};
+        if (it) car.inspections = car.inspections.map(i => i.id === it.id ? rec : i); else car.inspections.push(rec);
+        const fee = num($('#fe').value);
+        car.expenses = car.expenses.filter(e => e.ref !== rec.id);
+        if (fee > 0) car.expenses.push({id: linked?.id || uid(), ref: rec.id, cat: 'inspect', desc: rec.type + (res === 'fail' ? ' (failed)' : ''), amount: fee, date: rec.date});
+        car.stages = car.stages || {};
+        if (res === 'pass' && !car.stages.inspected) car.stages.inspected = rec.date;
+        closeSheet(); try { await Store.save(car); toast('Inspection saved'); } catch (e) {}
+      };
+      const dl = ov.querySelector('#dl');
+      if (dl) dl.onclick = async () => { car.inspections = car.inspections.filter(i => i.id !== it.id); car.expenses = car.expenses.filter(e => e.ref !== it.id); closeSheet(); try { await Store.save(car); toast('Inspection deleted'); } catch (e) {} };
+    });
+}
+function parseCfg(t) {
+  const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+  const o = {};
+  keys.forEach(k => { const m = t.match(new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']')); if (m) o[k] = m[1]; });
+  return o.apiKey && o.projectId ? o : null;
+}
+function setupSheet() {
+  const c = Store.cfg();
+  const cur = c ? c.cfg : null;
+  const cfgFile = cur ? `window.FLIPYARD_CONFIG = ${JSON.stringify(cur, null, 2)};` : '';
+  sheet(`<h3>Firebase connection</h3>
+    <p class="note" style="margin:-6px 0 12px">Paste the <code>firebaseConfig</code> block from Firebase → Project settings → Your apps. The setup guide has every step.</p>
+    <div class="fld"><label>Firebase config</label><textarea id="cf" rows="7" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  …&#10;};"></textarea></div>
+    <p class="err"></p>
+    <button class="btn" id="sv">${ic('cloud')}Connect</button>
+    ${cur ? `<div class="sec" style="margin-top:20px"><h2 style="font-size:15px">For everyone's phones</h2></div>
+      <p class="note">So other people don't have to paste this, put it in the <code>config.js</code> file on GitHub. Copy it with the button below.</p>
+      <button class="btn sec2" id="cp" style="margin-top:10px">${ic('copy')}Copy config.js text</button>
+      ${Store.cfgSrc === 'local' ? `<button class="btn ghost" id="rm" style="margin-top:6px">Disconnect and go back to demo</button>` : ''}` : ''}`,
+    ov => {
+      ov.querySelector('#sv').onclick = () => {
+        const o = parseCfg($('#cf').value);
+        if (!o) return err("That doesn't look like a Firebase config. It needs apiKey and projectId.");
+        localStorage.setItem('fy_cfg', JSON.stringify(o)); toast('Connecting…'); setTimeout(() => location.reload(), 400);
+      };
+      const cp = ov.querySelector('#cp');
+      if (cp) cp.onclick = () => navigator.clipboard.writeText(cfgFile).then(() => toast('Copied'), () => { $('#cf').value = cfgFile; toast('Select and copy the text above'); });
+      const rm = ov.querySelector('#rm');
+      if (rm) rm.onclick = () => { localStorage.removeItem('fy_cfg'); location.reload(); };
+    });
+}
+
+/* ============ exports ============ */
+function carText(c) {
+  const k = calc(c);
+  let t = `*FlipYard — ${carName(c)} ${c.year || ''}*\n`;
+  t += `Status: ${k.status === 'done' ? 'Complete' : k.status === 'sold' ? 'Sold' : 'In progress (' + k.stageLabel + ')'}\n`;
+  if (k.days != null) t += `${k.ongoing ? 'Day' : 'Days to complete'}: ${k.days}\n`;
+  t += `\n*Expenses*\n`;
+  CATS.forEach(cat => { if (k.byCat[cat.k]) t += `• ${cat.l}: ${fmtMoney(k.byCat[cat.k])}\n`; });
+  t += `*Total cost: ${fmtMoney(k.cost)}*\n`;
+  if (k.isSold) t += `\nSold for: ${fmtMoney(k.sale)}\n*${k.profit >= 0 ? 'Profit' : 'Loss'}: ${fmtMoney(k.profit, true)}*\nROI: ${fmtPct(k.roi)} · Margin: ${fmtPct(k.margin)}\n`;
+  return t;
+}
+function periodLabel() { const p = state.period; return p === 'month' ? 'This month' : p === 'year' ? 'This year' : p === 'all' ? 'All time' : p; }
+function reportText() {
+  const s = stats(periodCars());
+  let t = `*FlipYard report — ${periodLabel()}*\n\nCars sold: ${s.sold.length}\nSales: ${fmtMoney(s.revenue)}\nCost of sold cars: ${fmtMoney(s.soldCost)}\n*Net profit: ${fmtMoney(s.profit, true)}*\nROI: ${fmtPct(s.roi)} · Margin: ${fmtPct(s.margin)}\nAvg days to complete: ${s.days == null ? '—' : Math.round(s.days)}\n\nIn progress: ${s.prog.length} cars (${fmtMoney(s.tied)} tied up)\n`;
+  if (s.sold.length) { t += `\n*Cars sold*\n`; s.sold.forEach(x => t += `• ${carName(x.c)} ${x.c.year || ''}: ${fmtMoney(x.k.profit, true)} (${fmtPct(x.k.roi)}, ${x.k.days ?? '—'} days)\n`); }
+  return t;
+}
+const printHead = (title, sub) => `<div class="hd"><div><h1>FlipYard</h1><div>${title}</div></div><div style="text-align:right;color:#666">${sub}<br>Printed ${fmtDate(today())}</div></div>`;
+function carPrint(c) {
+  const k = calc(c), st = c.stages || {};
+  let prev = null;
+  return printHead(esc(carName(c)) + ' ' + esc(c.year || ''), k.status === 'done' ? 'Complete' : k.status === 'sold' ? 'Sold' : 'In progress') +
+    `<div class="k"><div><small>Total cost</small><b>${fmtMoney(k.cost)}</b></div><div><small>Sold for</small><b>${k.sale ? fmtMoney(k.sale) : '—'}</b></div><div><small>${k.isSold && k.profit < 0 ? 'Loss' : 'Profit'}</small><b>${k.isSold ? fmtMoney(k.profit, true) : '—'}</b></div><div><small>Days</small><b>${k.days ?? '—'}</b></div><div><small>ROI</small><b>${fmtPct(k.roi)}</b></div><div><small>Margin</small><b>${fmtPct(k.margin)}</b></div></div>
+    <h2>Journey</h2><table><tr><th>Stage</th><th>Date</th><th class="n">Days from previous</th></tr>${STAGES.map(s => { const v = st[s.k]; const g = v && prev ? daysBetween(prev, v) : null; if (v) prev = v; return `<tr><td>${s.l}</td><td>${v ? fmtDate(v) : '—'}</td><td class="n">${g ?? ''}</td></tr>`; }).join('')}</table>
+    ${(c.inspections || []).length ? `<h2>Inspections</h2><table><tr><th>Date</th><th>Type</th><th>Result</th></tr>${c.inspections.map(i => `<tr><td>${fmtDate(i.date)}</td><td>${esc(i.type)}</td><td>${i.result === 'pass' ? 'Pass' : 'Fail'}</td></tr>`).join('')}</table>` : ''}
+    <h2>Expenses</h2><table><tr><th>Date</th><th>Category</th><th>Description</th><th class="n">Amount</th></tr>${(c.expenses || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${catL(e.cat)}</td><td>${esc(e.desc)}</td><td class="n">${fmtMoney(num(e.amount))}</td></tr>`).join('')}<tr><td colspan="3"><b>Total cost</b></td><td class="n"><b>${fmtMoney(k.cost)}</b></td></tr></table>
+    ${c.notes ? `<h2>Notes</h2><p>${esc(c.notes)}</p>` : ''}`;
+}
+function reportPrint() {
+  const s = stats(periodCars());
+  const catTot = {}; s.sold.forEach(x => Object.entries(x.k.byCat).forEach(([k, v]) => catTot[k] = (catTot[k] || 0) + v));
+  return printHead('Profit and loss report', periodLabel()) +
+    `<div class="k"><div><small>Cars sold</small><b>${s.sold.length}</b></div><div><small>Sales</small><b>${fmtMoney(s.revenue)}</b></div><div><small>Net profit</small><b>${fmtMoney(s.profit, true)}</b></div><div><small>Avg days</small><b>${s.days == null ? '—' : Math.round(s.days)}</b></div><div><small>ROI</small><b>${fmtPct(s.roi)}</b></div><div><small>Margin</small><b>${fmtPct(s.margin)}</b></div><div><small>In progress</small><b>${s.prog.length}</b></div><div><small>Money tied up</small><b>${fmtMoney(s.tied)}</b></div></div>
+    <h2>Profit and loss</h2><table><tr><td>Sales revenue</td><td class="n">${fmtMoney(s.revenue)}</td></tr>${CATS.filter(c => catTot[c.k]).map(c => `<tr><td>Less: ${c.l}</td><td class="n">−${fmtMoney(catTot[c.k])}</td></tr>`).join('')}<tr><td><b>Net profit</b></td><td class="n"><b>${fmtMoney(s.profit, true)}</b></td></tr></table>
+    <h2>Cars sold</h2><table><tr><th>Car</th><th>Sold</th><th class="n">Cost</th><th class="n">Sale</th><th class="n">Profit</th><th class="n">ROI</th><th class="n">Margin</th><th class="n">Days</th></tr>${s.sold.sort((a, b) => (a.k.closeDate || '').localeCompare(b.k.closeDate || '')).map(x => `<tr><td>${esc(carName(x.c))} ${esc(x.c.year || '')}</td><td>${fmtDate(x.k.closeDate)}</td><td class="n">${fmtMoney(x.k.cost)}</td><td class="n">${fmtMoney(x.k.sale)}</td><td class="n">${fmtMoney(x.k.profit, true)}</td><td class="n">${fmtPct(x.k.roi)}</td><td class="n">${fmtPct(x.k.margin)}</td><td class="n">${x.k.days ?? ''}</td></tr>`).join('')}</table>
+    ${s.prog.length ? `<h2>In progress</h2><table><tr><th>Car</th><th>Stage</th><th class="n">Spent so far</th><th class="n">Day</th></tr>${s.prog.map(x => `<tr><td>${esc(carName(x.c))} ${esc(x.c.year || '')}</td><td>${x.k.stageLabel}</td><td class="n">${fmtMoney(x.k.cost)}</td><td class="n">${x.k.days ?? ''}</td></tr>`).join('')}</table>` : ''}`;
+}
+async function exportExcel(carId) {
+  toast('Preparing Excel…');
+  if (!window.XLSX) {
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); })
+      .catch(() => toast('Excel needs internet the first time'));
+    if (!window.XLSX) return;
+  }
+  const cars = carId ? Store.cars.filter(c => c.id === carId) : Store.cars;
+  const r2 = v => v == null ? '' : Math.round(v * 10000) / 100;
+  const summary = cars.map(c => {
+    const k = calc(c), row = {Make: c.make, Model: c.model, Year: c.year, Status: k.status === 'done' ? 'Complete' : k.status === 'sold' ? 'Sold' : 'In progress', Stage: k.stageLabel};
+    STAGES.forEach(s => row[s.l] = c.stages?.[s.k] || '');
+    CATS.forEach(cat => row[cat.l + ' (AUD)'] = k.byCat[cat.k] || 0);
+    Object.assign(row, {'Total cost (AUD)': k.cost, 'Sale price (AUD)': k.sale || '', 'Profit (AUD)': k.profit ?? '', 'ROI %': r2(k.roi), 'Margin %': r2(k.margin), 'Days': k.days ?? '', 'Notes': c.notes || ''});
+    return row;
+  });
+  const lines = [];
+  cars.forEach(c => (c.expenses || []).forEach(e => lines.push({Car: carName(c) + ' ' + (c.year || ''), Date: e.date, Category: catL(e.cat), Description: e.desc, 'Amount (AUD)': num(e.amount)})));
+  const insp = [];
+  cars.forEach(c => (c.inspections || []).forEach(i => insp.push({Car: carName(c) + ' ' + (c.year || ''), Date: i.date, Type: i.type, Result: i.result === 'pass' ? 'Pass' : 'Fail'})));
+  const wb = XLSX.utils.book_new();
+  const add = (rows, name) => { const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{}]); ws['!cols'] = Object.keys(rows[0] || {}).map(k => ({wch: Math.max(10, k.length + 2)})); XLSX.utils.book_append_sheet(wb, ws, name); };
+  add(summary, 'Cars'); add(lines, 'Expenses'); add(insp, 'Inspections');
+  const name = carId ? `FlipYard ${carName(cars[0])} ${cars[0].year || ''}`.trim() : `FlipYard report ${today()}`;
+  XLSX.writeFile(wb, name.replace(/[^\w\s.-]/g, '') + '.xlsx');
+}
+
+/* ============ boot ============ */
+render();
+Store.init();
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claudeusercontent.com')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
